@@ -59,8 +59,6 @@ function buildAvionOrganicClouds(containerId, specs) {
   }).join('');
 }
 
-// Monumentos turísticos EXACTOS del SVG TURISMO, enderezados verticalmente (0°)
-// (Salvo Pisa que mantiene su inclinación real natural con la base plana en el suelo)
 const GROUNDED_MONUMENTS = [
   {
     name: 'eiffel',
@@ -460,7 +458,7 @@ const cardBottom = createCardMesh('bottom');
 stage.add(cardTop, cardBottom);
 
 /* ==========================================================================
-   5. WEB WORKER: ACABADO SATINADO ULTRA-SUTIL
+   5. WEB WORKER: PUNTILLEO / MICRO-RELIEVE ESTILO HAVAIANAS
    ========================================================================== */
 const worker = new Worker('./engine.worker.js', { type: 'module' });
 worker.postMessage({
@@ -477,11 +475,11 @@ worker.onmessage = (e) => {
     paperNormalTex.needsUpdate = true;
 
     frontMaterial.normalMap = paperNormalTex;
-    frontMaterial.normalScale.set(0.035, 0.035);
+    frontMaterial.normalScale.set(0.14, 0.14); // Tacto nítido estilo Havaianas en el frente
     frontMaterial.needsUpdate = true;
 
     backMaterial.normalMap = paperNormalTex;
-    backMaterial.normalScale.set(0.02, 0.02);
+    backMaterial.normalScale.set(0.03, 0.03); // Muy suave atrás para no afectar texto ni QR
     backMaterial.needsUpdate = true;
   }
 };
