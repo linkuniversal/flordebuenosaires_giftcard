@@ -1,4 +1,5 @@
-// scene3d.js — Motor WebGL PBR + Diorama Natural (Carretera / Avión) + Google Sheets SI/NO + Física WASM
+// scene3d.js — Motor WebGL Calibrado (Colores Exactos #E2103F / #706F6F)
+// + Diorama Natural (Cielo Pintoresco + Monumentos Derechos en Ruta) + Google Sheets SI/NO
 
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -16,47 +17,168 @@ const isMobilePerf =
   window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
 
 /* ==========================================================================
-   1. POBLAR ELEMENTOS NATURALES DE MODO AVIÓN (NUBES) Y MODO CARRETERA (ÁRBOLES)
+   1. NUBES VARIADAS (SVG PLANE), MONUMENTOS DERECHOS EN SUELO (SVG TURISMO) Y ÁRBOLES
    ========================================================================== */
-function buildCloudBank(containerId, count, minW, maxW, minH, maxH) {
+const CLOUD_SVGS = [
+  {
+    vb: '486 212 92 30',
+    d: 'M573.5,230.9c-0.7-0.6-1.8-1.4-3-2.1c-0.5-4.7-5.8-8.5-12.4-8.7c-2,0-3.9,0.3-5.6,0.8c-1.7-3.9-6.3-6.8-11.7-7c-5.9-0.1-11,3-12.5,7.4c-1.6-1.2-3.8-1.9-6.2-2c-4.2-0.1-7.8,1.9-9.1,4.8c-1.1-0.5-2.4-0.8-3.8-0.8c-4.5-0.1-8.3,2.5-8.7,5.8c-0.8-0.2-1.8-0.3-2.7-0.4c-4.2-0.1-7.7,1.8-7.7,4.3c0,1.4,1.1,2.7,2.8,3.6c0.8,0.5,2.1,0.9,3.9,1.2c5.2,0.8,10.1,0.2,21,0.4c10.9,0.3,20.3,1.4,28.4,1c1.6-0.1,6.3-0.3,11.5-0.8h0c1.4,0,2.8-0.1,4.1-0.4c3.2-0.3,6.4-0.8,9.1-1.3C575.2,236.1,575.5,232.6,573.5,230.9z',
+  },
+  {
+    vb: '302 210 68 23',
+    d: 'M366,225c-0.5-0.4-1.3-1-2.2-1.6c-0.4-3.5-4.3-6.2-9.1-6.4c-1.5,0-2.9,0.2-4.1,0.6c-1.2-2.9-4.6-5-8.6-5.1c-4.3-0.1-8,2.2-9.2,5.4c-1.2-0.9-2.8-1.4-4.6-1.5c-3.1-0.1-5.7,1.4-6.7,3.6c-0.8-0.3-1.8-0.6-2.8-0.6c-3.3-0.1-6.1,1.8-6.4,4.3c-0.6-0.2-1.3-0.3-2-0.3c-3.1-0.1-5.6,1.3-5.7,3.2c0,1,0.8,2,2.1,2.6c0.6,0.4,1.6,0.7,2.8,0.9c3.8,0.6,7.4,0.1,15.4,0.3c8,0.2,14.9,1,20.8,0.7c1.2-0.1,4.6-0.3,8.5-0.6h0c1,0,2.1-0.1,3-0.3c2.3-0.2,4.7-0.6,6.7-0.9C367.2,228.8,367.4,226.2,366,225z',
+  },
+  {
+    vb: '345 310 66 22',
+    d: 'M407.4,324.1c-0.5-0.4-1.3-1-2.1-1.5c-0.4-3.4-4.2-6.1-8.9-6.2c-1.4,0-2.8,0.2-4,0.6c-1.2-2.8-4.5-4.9-8.4-5c-4.2-0.1-7.8,2.2-8.9,5.3c-1.2-0.8-2.7-1.4-4.4-1.4c-3-0.1-5.6,1.4-6.5,3.5c-0.8-0.3-1.7-0.5-2.7-0.6c-3.2-0.1-5.9,1.8-6.2,4.2c-0.6-0.2-1.2-0.2-1.9-0.3c-3-0.1-5.5,1.3-5.5,3.1c0,1,0.8,1.9,2,2.6c0.6,0.3,1.5,0.7,2.8,0.8c3.7,0.5,7.2,0.1,15,0.3c7.8,0.2,14.5,1,20.2,0.7c1.2-0.1,4.5-0.2,8.2-0.6h0c1,0,2-0.1,2.9-0.3c2.3-0.2,4.5-0.5,6.5-0.9C408.6,327.8,408.8,325.3,407.4,324.1z',
+  },
+];
+
+function buildSkyClouds() {
+  const layer = document.getElementById('sky-clouds-layer');
+  if (!layer) return;
+  const specs = [
+    { top: 9,  w: 165, dur: 62, delay: -8,  op: 0.90, shape: 0 },
+    { top: 19, w: 125, dur: 74, delay: -32, op: 0.80, shape: 1 },
+    { top: 30, w: 145, dur: 68, delay: -50, op: 0.72, shape: 2 },
+    { top: 14, w: 112, dur: 82, delay: -68, op: 0.68, shape: 1 },
+    { top: 41, w: 130, dur: 58, delay: -18, op: 0.56, shape: 0 },
+  ];
+  layer.innerHTML = specs.map((s) => {
+    const c = CLOUD_SVGS[s.shape];
+    return `<svg class="sky-cloud" viewBox="${c.vb}" style="top:${s.top}%;width:clamp(${Math.round(s.w*0.58)}px,${(s.w/12).toFixed(1)}vw,${s.w}px);opacity:${s.op};animation-duration:${s.dur}s;animation-delay:${s.delay}s;"><path d="${c.d}"/></svg>`;
+  }).join('');
+}
+
+function buildAvionOrganicClouds(containerId, specs) {
   const el = document.getElementById(containerId);
   if (!el) return;
-  let html = '';
-  for (let i = 0; i < count; i++) {
-    const left = (i / count) * 124 - 6;
-    const w = minW + ((i * 53) % (maxW - minW));
-    const h = minH + ((i * 37) % (maxH - minH));
-    const delay = -(i * 2.4).toFixed(1);
-    html += `<span class="avion-puff" style="left:${left.toFixed(1)}%;width:${w}px;height:${h}px;animation-delay:${delay}s;"></span>`;
-  }
-  el.innerHTML = html;
+  el.innerHTML = specs.map((s) => {
+    const c = CLOUD_SVGS[s.shape];
+    return `<svg class="avion-org-cloud" viewBox="${c.vb}" style="bottom:${s.bottom}px;width:clamp(${Math.round(s.w*0.55)}px,${(s.w/10).toFixed(1)}vw,${s.w}px);animation-duration:${s.dur}s;animation-delay:${s.delay}s;"><path d="${c.d}"/></svg>`;
+  }).join('');
+}
+
+// Monumentos turísticos EXACTOS del SVG TURISMO, enderezados verticalmente (0°)
+// (Salvo Pisa que mantiene su inclinación real natural con la base plana en el suelo)
+const GROUNDED_MONUMENTS = [
+  {
+    name: 'eiffel',
+    tier: 'far',
+    w: 96,
+    vb: '1122 214 140 148',
+    transform: 'translate(1192,288) rotate(-40) translate(-1192,-288)',
+    fill: '#6E8596',
+    d: 'M1188.31,323.86l3.7-3.66-2.13-1.82c1.82-6.05,4.23-12.63,7.38-19.65l2.96-1.86-1.52-1.29c6.19-13.09,14.93-27.56,27.29-42.67l.81.68,4.1-4.83-2.06-1.75,5.37-6.32-.8-.68-5.36,6.33-2.06-1.75-4.11,4.84.79.67c-12.92,14.64-25.78,25.6-37.7,33.81l-1.52-1.28-1.36,3.22c-6.41,4.24-12.52,7.68-18.2,10.46l-2.13-1.82-3,4.24c-19.35,8.65-32.36,9.52-32.36,9.52l13.14,11.17c6.46-7.59,18.73-7.76,27.41-.39,8.69,7.39,10.51,19.53,4.05,27.12l13.14,11.17s-1.25-12.98,4.17-33.46ZM1171.82,303.04c3.01-1.93,8.07-5.33,12.76-9.35l4.55,3.87c-3.21,5.28-5.76,10.81-7.16,14.1l-10.15-8.62Z',
+  },
+  {
+    name: 'cristo',
+    tier: 'mid',
+    w: 74,
+    vb: '842 232 132 126',
+    transform: 'translate(908,295) rotate(44) translate(-908,-295)',
+    fill: '#E5E7EB',
+    d: 'M914.1,242.77l-.62.47c.14-.5-.47-.39-.47-.39l-2.42,2.65c.19-.45-.48-.66-.48-.66l-2.62,3.58c-.83,1.53-.53,3.1-.53,3.1l-.57.58-.43-.25-1.86,3.75-3.65,4.29-1.85,3.25-8.73,6.56-4.77,4.38-9.34-7.01s-2.56-.9-4.07,1.4c0,0-2.42,2.6-.57,4.7,1.85,2.11,7.82,8.42,7.82,8.42l-3.16,4.81-1.76,2.78-1.15,2.64-1.75,2.61-.57,2.09s-4.15,6.03-4.27,6.11c-.11.08-4.21,4.54-4.21,4.54l-.1.44-.46.67s-1.6.03-2.91,1.15l-2.98,3.3s.33.62.74.34l-2.1,2.9s.02.64.48.4l-.34.7s.25.78.79.44l.21-.25s.05.63.54.3l.63-.78s.02.69.69.16c.67-.55,3.02-2.71,3.02-2.71,0,0,1.65-1.09,3.24-3.71l1.43-1.53s5.74,1.96,10.41.51l5.19-6.86,6.92-4.09,12.12,9.85s.41-.24.64-.79l1.55,1.16s.43.18,1.19,0l5.64,4.63s1.02.79,2.14.6l28.67,23.31,13.45-16.54-18.26-14.84s.58-1,0-1.73l-7.69-6.25s-.02-.98-.61-1.29l-23.35-17.42,2.27-5.49,6.77-10.44s.24-4.19-3.25-8.66l.77-1.63c2.25-2.1,2.98-3.94,2.98-3.94,0,0,1.63-2.74,2.02-3.5.4-.78-.29-.65-.29-.65l.63-.77c.21-.56-.4-.48-.4-.48l.2-.25c.23-.59-.59-.67-.59-.67Z',
+  },
+  {
+    name: 'pisa',
+    tier: 'mid',
+    w: 58,
+    vb: '1058 190 66 112',
+    transform: 'translate(1091,246) rotate(-4) translate(-1091,-246)',
+    fill: '#F1EFEA',
+    d: 'M1102.72,280.46c.08-.45-.23-.95-.88-1.49l3.01-14.29c.81-.24,1.31-.6,1.4-1.05.09-.44-.22-.94-.87-1.48l3-14.3c.82-.25,1.31-.6,1.41-1.04.09-.44-.22-.95-.88-1.47l3.01-14.31c.81-.25,1.3-.59,1.39-1.03.1-.45-.22-.95-.86-1.49l2.97-14.14c.17-.83-1.15-2-3.4-3.15l1.96-9.33c.29-1.39-4.44-3.47-10.56-4.65-6.13-1.19-11.32-1.01-11.61.37l-1.96,9.33c-2.55.21-4.24.8-4.41,1.64l-2.97,14.14c-.81.25-1.31.59-1.4,1.04-.09.45.22.95.87,1.48l-3.01,14.31c-.81.25-1.31.59-1.4,1.03-.08.45.23.96.87,1.49l-3,14.29c-.81.26-1.32.61-1.4,1.05-.1.45.22.94.87,1.48l-3.01,14.3c-.82.26-1.31.59-1.41,1.03-.08.45.23.95.87,1.48l-3.39,16.17,30.76,2.15,2.63-12.54c.82-.25,1.31-.6,1.41-1.04ZM1087.03,214.21c.2-.95,1.04-1.58,1.88-1.43.83.17,1.36,1.08,1.15,2.02l-1.57,7.49c-1.17-.04-2.23-.05-3.16,0l1.7-8.09ZM1083.5,231.03c.19-.95,1.03-1.59,1.87-1.42.84.16,1.36,1.07,1.15,2.01l-1.56,7.5c-1.17-.05-2.23-.06-3.16,0l1.7-8.09ZM1079.95,247.87c.2-.96,1.05-1.6,1.88-1.43.84.17,1.36,1.06,1.16,2.01l-1.57,7.49c-1.17-.05-2.24-.05-3.16,0l1.69-8.07ZM1074.72,272.76l1.69-8.08c.21-.95,1.05-1.58,1.89-1.42.84.15,1.36,1.06,1.16,2.01l-1.58,7.49c-1.16-.04-2.22-.05-3.15,0ZM1092.76,214.33c.2-.96,1.05-1.59,1.88-1.43.85.17,1.36,1.07,1.15,2.02l-1.66,7.92c-1.07-.16-2.1-.28-3.08-.36l1.71-8.15ZM1089.23,231.15c.2-.96,1.04-1.59,1.88-1.43.85.16,1.36,1.06,1.16,2.03l-1.66,7.91c-1.07-.16-2.1-.28-3.09-.37l1.72-8.14ZM1085.69,247.97c.2-.95,1.04-1.59,1.87-1.43.85.16,1.37,1.06,1.16,2.01l-1.67,7.92c-1.06-.15-2.09-.26-3.08-.36l1.72-8.15ZM1080.45,272.93l1.71-8.14c.2-.95,1.04-1.59,1.89-1.43.84.17,1.36,1.06,1.15,2.01l-1.67,7.92c-1.07-.15-2.09-.27-3.08-.37Z',
+  },
+  {
+    name: 'tajmahal',
+    tier: 'far',
+    w: 112,
+    vb: '952 192 126 112',
+    transform: 'translate(1015,248) rotate(8) translate(-1015,-248)',
+    fill: '#F5F2EC',
+    d: 'M1064.79,261.94l-.65.08-1.72-11.12.47-.06-.1-.75-.49.07-1.84-11.86.43-.06-.1-.75-.45.07-.11-.69-.32-2.39.89-1.11-.99.13c.31-1.93-1.61-2.75-1.98-2.89-.83-.34-.98-.55-.98-.55,0,0-.08.24-.79.79-.32.24-1.94,1.54-1.14,3.33l-.98.13,1.16.84.32,2.38.09.71-.47.05.11.74.44-.05,1.38,11.93-.48.06.1.74.47-.06,1.3,11.18-.65.1.1.74.63-.09.99,8.47-6.48.88-.84-5.4.41-.06-.07-.48-.41.07-1.11-7.12.31-.05-.06-.47-.31.03-1.2-7.59.29-.03-.06-.49-.29.04-.07-.44-.21-1.53.57-.71-.62.09c.18-1.23-1.03-1.76-1.28-1.86-.52-.22-.62-.36-.62-.36,0,0-.06.16-.51.51-.2.15-1.24.98-.74,2.12l-.62.08.74.54.21,1.52.06.44-.29.04.07.48.27-.03.89,7.61-.32.05.07.49.29-.05.84,7.16-.41.05.06.47.4-.06.63,5.43-1.94.26-3.11-22.97-.57.08-.79-5.81.28-.45-.34.05c-.06-.75-.62-1.12-.73-1.19-.11-.07-.18-.13-.24-.18l-.03-.19-.17-.65.02.67v.19c-.03.06-.08.14-.17.24-.09.1-.52.58-.39,1.33l-.35.05.4.36.79,5.8-2.23.3-.83-6.08.29-.45-.36.05c-.06-.75-.6-1.11-.72-1.19-.12-.07-.19-.13-.24-.17l-.04-.2-.17-.65.03.67v.21c-.03.05-.08.13-.17.22-.09.12-.53.6-.39,1.34l-.34.05.39.36.82,6.09-1.41.2-.5-3.66c.73-3.5-2.73-4.96-3.38-5.22-1.42-.59-1.68-.93-1.68-.93,0,0-.15.41-1.36,1.35-.56.42-3.51,2.74-1.87,5.94l.5,3.65-1.1.15-1.19-8.82c2.04-9.75-7.57-13.79-9.37-14.52-1.92-.8-3.08-1.44-3.75-1.88.14-.22.21-.47.17-.74-.06-.47-.43-.8-.86-.89.18-.14.29-.36.25-.61-.02-.19-.13-.36-.28-.45l-.43-1.73-.56-2.21.06,2.29.05,1.76c-.12.15-.19.33-.17.53.04.25.21.43.42.52-.4.2-.65.63-.58,1.09.03.27.18.49.37.67-.54.6-1.48,1.52-3.13,2.81-1.54,1.18-9.74,7.63-5.16,16.49l1.2,8.82-1.12.15-.49-3.65c.74-3.5-2.72-4.96-3.37-5.22-1.42-.59-1.68-.95-1.68-.95,0,0-.15.41-1.37,1.36-.55.42-3.5,2.73-1.86,5.93l.5,3.66-1.42.2-.82-6.1.29-.45-.35.04c-.07-.74-.61-1.09-.73-1.18-.12-.08-.19-.13-.24-.18l-.05-.19-.15-.65.02.67v.21c-.03.06-.1.13-.17.22-.08.1-.52.6-.38,1.33l-.35.05.38.36.82,6.1-2.23.3-.78-5.81.28-.43-.35.04c-.05-.75-.61-1.11-.73-1.19-.12-.07-.19-.12-.24-.18l-.04-.19-.15-.66v.67s.02.2.02.2c-.05.06-.09.13-.19.24-.08.1-.51.59-.38,1.33l-.34.06.4.35.78,5.81-.57.08,3.11,22.98-1.93.25-.83-5.38.4-.06-.06-.46-.42.05-1.1-7.11.3-.05-.06-.47-.31.04-1.18-7.59.29-.04-.07-.48-.29.03-.07-.43-.21-1.54.58-.71-.64.08c.19-1.22-1.03-1.76-1.27-1.85-.52-.22-.62-.36-.62-.36,0,0-.06.16-.51.52-.21.16-1.24.98-.73,2.12l-.63.08.74.54.21,1.53.04.44-.28.04.05.48.29-.03.89,7.63-.32.03.06.47.31-.03.83,7.15-.41.05.06.48.4-.05.64,5.43-6.49.88-1.31-8.43.64-.07-.11-.76-.64.09-1.73-11.12.47-.06-.11-.74-.48.07-1.84-11.86.44-.05-.1-.75-.46.05-.1-.69-.33-2.39.88-1.11-.98.14c.29-1.94-1.61-2.75-1.98-2.9-.83-.35-.97-.56-.97-.56,0,0-.09.25-.8.79-.31.24-1.94,1.55-1.13,3.33l-.99.13,1.15.82.33,2.39.09.7-.46.06.1.75.44-.06,1.38,11.93-.48.05.1.75.46-.06,1.31,11.18-.64.08.1.75.62-.08.98,8.46.94,6.91,1.55,11.49,94.11-12.76-1.75-12.98-.74-5.41-1.31-8.44.63-.08-.1-.74ZM1025.36,276.65l-12.68,1.71s-1.23-9.02-1.9-13.94c-.58-4.35,5.46-7.43,5.46-7.43,0,0,6.64,1.36,7.23,5.69.67,4.94,1.89,13.96,1.89,13.96Z',
+  },
+  {
+    name: 'coliseo',
+    tier: 'far',
+    w: 94,
+    vb: '842 326 98 98',
+    transform: 'translate(891,375) rotate(72) translate(-891,-375)',
+    fill: '#DFD6C5',
+    d: 'M882.83,419.92c1.38-.22,1.6-.49,1.6-.49,0-.04,0-.08,0-.1l12.34,5.82,1.36-3.51-8.5-3.27c-1.02-.38-1.52-1.54-1.13-2.56.39-1.04,1.82-1.43,2.84-1.04l8.21,3.15.96-2.49-9.91-3.81c-1.25-.48-1.92-1.79-1.49-2.91.43-1.13,2.15-1.52,3.4-1.05l9.56,3.67,1.09-2.85-10.63-4.08c-1.37-.53-2.09-1.95-1.62-3.2.49-1.22,2.36-1.66,3.73-1.13l10.26,3.93,1.22-3.2-11.27-4.32c-1.47-.57-2.16-2.34-1.53-3.98.62-1.62,2.73-2.33,4.2-1.76l10.86,4.17,1.33-3.45-11.28-4.32c-1.46-.57-2.16-2.34-1.54-3.98.64-1.62,2.74-2.32,4.22-1.76l10.87,4.17,1.47-3.81-11.3-4.33c-1.47-.56-2.16-2.34-1.54-3.97.62-1.63,2.74-2.33,4.22-1.77l10.89,4.18,4.08-10.64-11.31-4.34c-1.47-.57-2.16-2.34-1.53-3.97.62-1.63,2.74-2.33,4.21-1.76l10.91,4.18,1.13-2.96-10.69-4.1c-1.37-.52-2.03-2.12-1.49-3.54.55-1.44,2.49-2.04,3.87-1.52l10.31,3.96,1.01-2.62-9.53-3.64c-1.16-.45-1.78-1.72-1.36-2.83.43-1.11,2.05-1.52,3.23-1.07l9.19,3.53.87-2.25-9.21-3.53c-1.13-.42-1.82-1.35-1.55-2.05.27-.71,1.71-.81,2.82-.38l8.91,3.42,1.04-2.69-30.69-7.54s-12.31,11.35-18.02,29.93l1.48.57-.72,1.91-1.65-.63-.11,2.77,1.09.42-1.74,4.55-3.54-1.35-2.17,5.65-7.3.33-2.18-.83-3.13-1.21-1.6.71-.6,1.56-9.01-.32-2.6,1.49s-2.35,17.52,6.43,28.85l2.87.64,1.99,2.15,2.8,1.42c.39,1.26.67,1.96.67,1.96,1.08.02,1.83-.55,1.83-.55l7.33,3.69c.29,1.19.52,1.8.52,1.8,1.74-.5,2.21-.43,2.21-.43l8.01,4.03c.03.93.06,1.44.06,1.44ZM890.91,357.65c.61-1.58,2.66-2.27,4.1-1.72l8.32,3.19-2.19,5.73-8.72-3.34c-1.43-.55-2.1-2.27-1.5-3.85ZM880.3,376.35c.53-1.4,2.58-1.92,4.04-1.35l8.56,3.28-1.94,5.07-8.97-3.44c-1.48-.56-2.23-2.16-1.7-3.56Z',
+  },
+  {
+    name: 'bigben',
+    tier: 'mid',
+    w: 58,
+    vb: '896 184 96 138',
+    transform: 'translate(944,253) rotate(26) translate(-944,-253)',
+    fill: '#D8CFC2',
+    d: 'M941.36,236.39l-3.12-7.14-1.22.53-6.62-6.74-2.97-6.8-.62.27-.62-1.41s-6-6.57-13.66-18.98c3.89,14.05,4.63,22.92,4.63,22.92l.62,1.41-.63.28,2.97,6.8.45,9.44-1.23.53,3.13,7.14-1,.43,32.73,74.95,20.88-9.11-32.73-74.96-1.01.44ZM938.74,256.1c-3.64,1.59-7.9-.08-9.5-3.72-1.59-3.65.08-7.91,3.72-9.5,3.65-1.58,7.91.08,9.5,3.72,1.59,3.65-.08,7.91-3.73,9.5Z',
+  },
+];
+
+function buildRoadLandmarks() {
+  const farEl = document.getElementById('road-landmarks-far');
+  const midEl = document.getElementById('road-landmarks-mid');
+  if (!farEl || !midEl) return;
+
+  const farItems = GROUNDED_MONUMENTS.filter((m) => m.tier === 'far');
+  const midItems = GROUNDED_MONUMENTS.filter((m) => m.tier === 'mid');
+
+  farEl.innerHTML = farItems.map((m, idx) => {
+    const dur = 54;
+    const delay = -(idx * (dur / farItems.length)).toFixed(1);
+    return `<svg class="road-landmark" viewBox="${m.vb}" style="width:${m.w}px;animation-duration:${dur}s;animation-delay:${delay}s;">
+      <g transform="${m.transform}"><path fill="${m.fill}" d="${m.d}"/></g>
+    </svg>`;
+  }).join('');
+
+  midEl.innerHTML = midItems.map((m, idx) => {
+    const dur = 36;
+    const delay = -(idx * (dur / midItems.length) + 4).toFixed(1);
+    return `<svg class="road-landmark" viewBox="${m.vb}" style="width:${m.w}px;animation-duration:${dur}s;animation-delay:${delay}s;">
+      <g transform="${m.transform}"><path fill="${m.fill}" d="${m.d}"/></g>
+    </svg>`;
+  }).join('');
 }
 
 function buildRoadTrees() {
   const el = document.getElementById('road-trees-track');
   if (!el) return;
-  const count = isMobilePerf ? 7 : 11;
+  const count = isMobilePerf ? 7 : 10;
   let html = '';
   for (let i = 0; i < count; i++) {
-    const scale = (0.72 + ((i * 19) % 45) / 100).toFixed(2);
+    const scale = (0.72 + ((i * 19) % 42) / 100).toFixed(2);
     const delay = -(i * (18 / count)).toFixed(2);
     const isPine = i % 2 === 0;
     const body = isPine
       ? `<rect x="17" y="40" width="6" height="16" rx="2" fill="#6D4C41"/>
-         <polygon points="20,4 4,34 36,34" fill="#3D7F42"/>
+         <polygon points="20,4 4,34 36,34" fill="#3B7C40"/>
          <polygon points="20,14 7,42 33,42" fill="#4E9951"/>`
       : `<rect x="17" y="34" width="6" height="22" rx="2" fill="#6D4C41"/>
          <circle cx="20" cy="24" r="16" fill="#4D954C"/>
          <circle cx="13" cy="27" r="10" fill="#63B05E"/>
-         <circle cx="27" cy="28" r="9" fill="#3E7F3E"/>`;
+         <circle cx="27" cy="28" r="9" fill="#3D7C3E"/>`;
 
     html += `<svg class="road-tree" viewBox="0 0 40 56" style="width:${Math.round(38 * scale)}px;animation-delay:${delay}s;">${body}</svg>`;
   }
   el.innerHTML = html;
 }
 
-buildCloudBank('avion-clouds-back', isMobilePerf ? 10 : 14, 150, 260, 72, 132);
-buildCloudBank('avion-clouds-front', isMobilePerf ? 9 : 13, 140, 240, 56, 108);
+buildSkyClouds();
+buildAvionOrganicClouds('avion-clouds-back', [
+  { bottom: 26, w: 230, dur: 52, delay: -6,  shape: 0 },
+  { bottom: 68, w: 175, dur: 60, delay: -24, shape: 1 },
+  { bottom: 18, w: 210, dur: 48, delay: -40, shape: 2 },
+  { bottom: 52, w: 195, dur: 56, delay: -14, shape: 0 },
+]);
+buildAvionOrganicClouds('avion-clouds-front', [
+  { bottom: -6, w: 250, dur: 34, delay: -4,  shape: 0 },
+  { bottom: 18, w: 185, dur: 38, delay: -16, shape: 2 },
+  { bottom: -4, w: 215, dur: 31, delay: -26, shape: 1 },
+]);
+buildRoadLandmarks();
 buildRoadTrees();
 
 const parallaxLayers = Array.from(document.querySelectorAll('#paper-diorama .pc-layer')).map((el) => ({
@@ -171,7 +293,7 @@ function playTactileTone(freq = 500, duration = 0.055, vol = 0.025) {
 }
 
 /* ==========================================================================
-   4. ESCENA THREE.JS TRANSPARENTE + ILUMINACIÓN NATURAL
+   4. ESCENA THREE.JS CALIBRADA (COLORES EXACTOS #E2103F Y #706F6F SIN VELO LECHOSO)
    ========================================================================== */
 const canvas = document.getElementById('webgl-canvas');
 const renderer = new THREE.WebGLRenderer({
@@ -182,21 +304,21 @@ const renderer = new THREE.WebGLRenderer({
 });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobilePerf ? 1.75 : 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.94;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.06).texture;
-scene.environmentIntensity = 0.36;
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.09;
 
 const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 100);
 
 const shadowRes = isMobilePerf ? 1024 : 2048;
-const keyLight = new THREE.DirectionalLight(0xfffaf2, 0.96);
-keyLight.position.set(-1.6, 2.2, 6.8);
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
+keyLight.position.set(-1.3, 1.9, 7.6);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(shadowRes, shadowRes);
 keyLight.shadow.camera.near = 1;
@@ -210,16 +332,16 @@ keyLight.shadow.normalBias = 0.02;
 keyLight.shadow.radius = isMobilePerf ? 5.0 : 6.5;
 scene.add(keyLight);
 
-const fillLight = new THREE.DirectionalLight(0xf0f6fa, 0.72);
-fillLight.position.set(4.2, -1.4, 5.0);
+const fillLight = new THREE.DirectionalLight(0xf8fafc, 0.72);
+fillLight.position.set(3.8, -1.0, 6.2);
 scene.add(fillLight);
 
-const hemiLight = new THREE.HemisphereLight(0xffffff, 0xdbe6ef, 0.50);
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe6e8eb, 0.68);
 scene.add(hemiLight);
 
 const shadowCatcher = new THREE.Mesh(
   new THREE.PlaneGeometry(24, 24),
-  new THREE.ShadowMaterial({ opacity: isMobilePerf ? 0.02 : 0.026 })
+  new THREE.ShadowMaterial({ opacity: isMobilePerf ? 0.025 : 0.032 })
 );
 shadowCatcher.position.set(0, 0, -1.65);
 shadowCatcher.receiveShadow = true;
@@ -229,7 +351,7 @@ scene.add(shadowCatcher);
 const CARD_W = 3.40;
 const CARD_H = 2.14;
 const CARD_R = 0.17;
-const EXTRUDE_DEPTH = 0.036;
+const EXTRUDE_DEPTH = 0.038;
 const BEVEL = 0.012;
 
 function createCardShape(w, h, r) {
@@ -274,29 +396,30 @@ let activeMaps = createCardMaps(currentPalette, activeCardData, isMobilePerf, lo
 
 const rimMaterial = new THREE.MeshPhysicalMaterial({
   color: currentPalette.rimEdge,
-  metalness: 0.45,
-  roughness: 0.28,
-  clearcoat: 0.35,
-  clearcoatRoughness: 0.22,
+  metalness: 0.35,
+  roughness: 0.32,
+  envMapIntensity: 0.45,
 });
 
 const frontMaterial = new THREE.MeshPhysicalMaterial({
   map: activeMaps.frontTex,
   roughnessMap: activeMaps.roughTex,
-  metalness: 0.06,
-  roughness: 0.62,
-  clearcoat: 0.28,
-  clearcoatRoughness: 0.30,
+  metalness: 0.02,
+  roughness: 0.86,
+  clearcoat: 0.06,
+  clearcoatRoughness: 0.42,
+  envMapIntensity: 0.14,
   polygonOffset: true,
   polygonOffsetFactor: -1,
 });
 
 const backMaterial = new THREE.MeshPhysicalMaterial({
   map: activeMaps.backTex,
-  metalness: 0.02,
-  roughness: 0.72,
-  clearcoat: 0.12,
-  clearcoatRoughness: 0.40,
+  metalness: 0.01,
+  roughness: 0.90,
+  clearcoat: 0.03,
+  clearcoatRoughness: 0.48,
+  envMapIntensity: 0.10,
   polygonOffset: true,
   polygonOffsetFactor: -1,
 });
@@ -337,7 +460,7 @@ const cardBottom = createCardMesh('bottom');
 stage.add(cardTop, cardBottom);
 
 /* ==========================================================================
-   5. WEB WORKER: TEXTURA FINA DE PAPEL ALGODÓN / LINO EN PARALELO
+   5. WEB WORKER: ACABADO SATINADO ULTRA-SUTIL
    ========================================================================== */
 const worker = new Worker('./engine.worker.js', { type: 'module' });
 worker.postMessage({
@@ -354,11 +477,11 @@ worker.onmessage = (e) => {
     paperNormalTex.needsUpdate = true;
 
     frontMaterial.normalMap = paperNormalTex;
-    frontMaterial.normalScale.set(0.10, 0.10);
+    frontMaterial.normalScale.set(0.035, 0.035);
     frontMaterial.needsUpdate = true;
 
     backMaterial.normalMap = paperNormalTex;
-    backMaterial.normalScale.set(0.06, 0.06);
+    backMaterial.normalScale.set(0.02, 0.02);
     backMaterial.needsUpdate = true;
   }
 };
@@ -522,7 +645,6 @@ function refreshTextures() {
 
   frontMaterial.map = activeMaps.frontTex;
   frontMaterial.roughnessMap = activeMaps.roughTex;
-  frontMaterial.metalness = currentPalette.useMetallic ? 0.14 : 0.06;
   frontMaterial.needsUpdate = true;
 
   backMaterial.map = activeMaps.backTex;
@@ -551,8 +673,8 @@ function applyPalette(palette, silent = false) {
   currentPalette = palette;
   const root = document.documentElement.style;
   root.setProperty('--accent', palette.base);
-  root.setProperty('--accent-light', makeThemedColor(palette.base, 12));
-  root.setProperty('--accent-dark', makeThemedColor(palette.base, -18));
+  root.setProperty('--accent-light', makeThemedColor(palette.base, 10));
+  root.setProperty('--accent-dark', palette.baseDark || makeThemedColor(palette.base, -18));
   root.setProperty('--seal-a', palette.sealA);
   root.setProperty('--seal-b', palette.sealB);
   root.setProperty('--seal-c', palette.sealC);
@@ -635,7 +757,6 @@ document.getElementById('verify-close-btn')?.addEventListener('click', () => {
 });
 
 async function bootstrapGiftCard() {
-  // Cargar fuentes y logo en paralelo (no bloquea la UI)
   const logoPromise = loadBrandLogo().then((res) => {
     loadedLogoCanvas = res;
   });
@@ -645,7 +766,6 @@ async function bootstrapGiftCard() {
   const rawToken = (params.get('token') || '').trim().toUpperCase();
   const isVerifyMode = params.get('verify') === '1';
 
-  // Modo Vista Previa Demo si se abre sin ?token=
   if (!rawToken) {
     syncUIWithCardData();
     await Promise.all([logoPromise, fontsPromise]);
@@ -653,7 +773,6 @@ async function bootstrapGiftCard() {
     return;
   }
 
-  // Modo Real: validar el token en Google Sheets (no-store evita caché viejo)
   const loadingEl = document.getElementById('loading-overlay');
   loadingEl.hidden = false;
   if (overlay) overlay.style.visibility = 'hidden';
@@ -1005,7 +1124,7 @@ window.addEventListener('resize', () => {
 });
 
 /* ==========================================================================
-   11. LOOP 60/120 FPS (PARALLAX POR CAPAS + TARJETAS + LUZ)
+   11. LOOP 60/120 FPS (PARALLAX + TARJETAS + LUZ)
    ========================================================================== */
 const clock = new THREE.Clock();
 
@@ -1050,9 +1169,9 @@ function animate() {
   stage.position.y = Math.sin(elapsed * 1.32) * (isZoomed ? 0.0 : (inspectTarget ? 0.008 : 0.036));
 
   keyLight.position.set(
-    -1.6 + springs.get(18) * 1.6,
-    2.2 - springs.get(19) * 1.2,
-    6.8
+    -1.3 + springs.get(18) * 1.4,
+    1.9 - springs.get(19) * 1.0,
+    7.6
   );
 
   renderer.render(scene, camera);
