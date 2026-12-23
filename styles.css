@@ -30,14 +30,14 @@
   --pc-veil-edge: rgba(18, 38, 56, 0.06);
 }
 
-/* Cielo natural luminoso y vivo — Modo Avión */
+/* Cielo mágico de altura ("golden hour" sutil) — Modo Avión */
 body[data-scene="avion"] {
-  --pc-sky-top: #2F86CC;
-  --pc-sky-bot: #76BFEA;
-  --pc-sky-horizon: #D6EFFC;
-  --pc-sun: #FFF6CC;
-  --pc-sun-ring: rgba(255, 244, 194, 0.80);
-  --pc-veil-edge: rgba(12, 36, 62, 0.07);
+  --pc-sky-top: #1D68AF;
+  --pc-sky-bot: #62B8EB;
+  --pc-sky-horizon: #FCEAD7;
+  --pc-sun: #FFF7CC;
+  --pc-sun-ring: rgba(255, 240, 178, 0.85);
+  --pc-veil-edge: rgba(16, 38, 62, 0.06);
 }
 
 * {
@@ -142,8 +142,68 @@ body[data-scene="carretera"] .scene-carretera { opacity: 1; }
 body[data-scene="avion"] .scene-avion         { opacity: 1; }
 
 /* ==========================================================================
-   MODO AVIÓN: CIELO PINTORESCO, AVES, NUBES VARIADAS Y AVIÓN LIMPIO
+   MODO AVIÓN: CIELO MÁGICO, RAYOS, GLOBOS, NUBES CUMULUS ESPUMOSAS Y AVIÓN
    ========================================================================== */
+.avion-sunrays {
+  overflow: hidden;
+  pointer-events: none;
+}
+.sunray-wheel {
+  position: absolute;
+  top: clamp(-210px, -22vw, -120px);
+  right: clamp(-140px, -10vw, -40px);
+  width: clamp(540px, 68vw, 980px);
+  height: clamp(540px, 68vw, 980px);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 249, 214, 0.16) 0deg 10deg,
+    transparent 10deg 30deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.35) 42%, transparent 72%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.35) 42%, transparent 72%);
+  animation: slowOrbit 90s linear infinite;
+}
+
+.sky-glint {
+  position: absolute;
+  fill: rgba(255, 252, 232, 0.85);
+  filter: drop-shadow(0 0 6px rgba(255, 246, 200, 0.65));
+  animation: glintPulse 4.4s ease-in-out infinite alternate;
+}
+.sky-glint.g1 { top: 13%; left: 16%; width: 18px; animation-delay: 0s; }
+.sky-glint.g2 { top: 22%; left: 32%; width: 13px; animation-delay: -1.4s; }
+.sky-glint.g3 { top: 10%; left: 54%; width: 15px; animation-delay: -2.6s; }
+.sky-glint.g4 { top: 28%; right: 12%; width: 17px; animation-delay: -0.9s; }
+@keyframes glintPulse {
+  from { opacity: 0.25; transform: scale(0.72); }
+  to   { opacity: 0.96; transform: scale(1.12); }
+}
+
+.hot-balloon {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba(14, 42, 72, 0.16));
+}
+.hb-1 {
+  top: clamp(130px, 27dvh, 230px);
+  left: 11%;
+  width: clamp(32px, 3.8vw, 48px);
+  opacity: 0.92;
+  animation: balloonFloat 8.5s ease-in-out infinite alternate;
+}
+.hb-2 {
+  top: clamp(185px, 37dvh, 300px);
+  right: 11%;
+  width: clamp(26px, 3vw, 38px);
+  opacity: 0.82;
+  animation: balloonFloat 10.2s ease-in-out -3s infinite alternate-reverse;
+}
+@keyframes balloonFloat {
+  from { transform: translate3d(-6px, 8px, 0) rotate(-2deg); }
+  to   { transform: translate3d(8px, -12px, 0) rotate(2deg); }
+}
+
 .sky-bird {
   position: absolute;
   height: auto;
@@ -165,21 +225,22 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   overflow: visible;
 }
 .avion-bank-back {
-  bottom: clamp(46px, 8dvh, 96px);
-  height: clamp(140px, 24dvh, 230px);
+  bottom: clamp(44px, 8dvh, 92px);
+  height: clamp(180px, 32dvh, 280px);
 }
 .avion-bank-front {
-  bottom: -16px;
-  height: clamp(110px, 18dvh, 185px);
+  bottom: -24px;
+  height: clamp(150px, 26dvh, 240px);
 }
-.avion-org-cloud {
+.cumulus-puff {
   position: absolute;
   height: auto;
-  filter: drop-shadow(0 6px 14px rgba(14, 46, 78, 0.14));
+  overflow: visible;
+  filter: drop-shadow(0 -8px 18px rgba(24, 68, 112, 0.14));
   animation: bankCloudDrift linear infinite;
 }
-.avion-bank-back .avion-org-cloud path { fill: rgba(240, 248, 255, 0.86); }
-.avion-bank-front .avion-org-cloud path { fill: rgba(255, 255, 255, 0.96); }
+.avion-bank-back .cumulus-puff { opacity: 0.90; }
+.avion-bank-front .cumulus-puff { opacity: 0.98; }
 @keyframes bankCloudDrift {
   from { transform: translateX(120vw); }
   to   { transform: translateX(-38vw); }
@@ -218,9 +279,10 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
 }
 
 /* ==========================================================================
-   MODO CARRETERA: SIERRAS, MONUMENTOS DERECHOS EN SUELO, ÁRBOLES, RUTA Y MICRO
+   MODO CARRETERA: SIERRAS, MONUMENTOS GRANDES Y PROTAGONISTAS, ÁRBOLES Y MICRO
    ========================================================================== */
 .road-mountains {
+  z-index: 1;
   top: auto;
   bottom: clamp(92px, 17dvh, 160px);
   left: -8vw;
@@ -238,21 +300,23 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
 .mt-snow-far { fill: var(--pc-snow); opacity: 0.92; }
 .mt-snow-mid { fill: var(--pc-snow); opacity: 0.88; }
 
-/* Monumentos turísticos DERECHOS apoyados en el suelo */
+/* Monumentos turísticos DERECHOS apoyados en el suelo (sin quedar tapados) */
 .road-landmarks-far {
+  z-index: 2;
   top: auto;
-  bottom: clamp(92px, 16.5dvh, 152px);
+  bottom: clamp(122px, 20.5dvh, 184px);
   left: -6vw;
   right: -6vw;
-  height: clamp(120px, 22dvh, 220px);
+  height: clamp(140px, 25dvh, 230px);
   overflow: visible;
 }
 .road-landmarks-mid {
+  z-index: 4;
   top: auto;
-  bottom: clamp(66px, 12dvh, 112px);
+  bottom: clamp(58px, 10.8dvh, 96px);
   left: -6vw;
   right: -6vw;
-  height: clamp(100px, 18dvh, 180px);
+  height: clamp(130px, 24dvh, 220px);
   overflow: visible;
 }
 .road-landmark {
@@ -263,12 +327,12 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   animation: landmarkPass linear infinite;
 }
 .road-landmarks-far .road-landmark {
-  opacity: 0.72;
-  filter: drop-shadow(0 3px 6px rgba(22, 48, 70, 0.12));
+  opacity: 0.92;
+  filter: drop-shadow(0 6px 10px rgba(22, 48, 70, 0.20));
 }
 .road-landmarks-mid .road-landmark {
-  opacity: 0.94;
-  filter: drop-shadow(0 5px 8px rgba(18, 42, 26, 0.18));
+  opacity: 1;
+  filter: drop-shadow(0 8px 12px rgba(18, 42, 26, 0.24));
 }
 @keyframes landmarkPass {
   from { transform: translateX(120vw); }
@@ -276,6 +340,7 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
 }
 
 .road-hills-back {
+  z-index: 3;
   top: auto;
   bottom: clamp(68px, 13dvh, 122px);
   left: -8vw;
@@ -291,6 +356,7 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
 .hill-back { fill: var(--pc-hill-back); }
 
 .road-hills-front {
+  z-index: 3;
   top: auto;
   bottom: clamp(46px, 9.5dvh, 84px);
   left: -8vw;
@@ -326,6 +392,7 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
 
 /* Ruta asfaltada */
 .road-surface-layer {
+  z-index: 5;
   top: auto;
   bottom: -6px;
   left: -6vw;
@@ -423,10 +490,13 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   .pc-sun-svg { left: 5%; top: 8%; width: 92px; }
   body[data-scene="avion"] .pc-sun-svg { left: auto; right: 5%; top: 8%; }
   .avion-fly-track { top: 13%; width: 205px; }
+  .hb-1 { left: 6%; top: 20%; }
+  .hb-2 { right: 6%; top: 28%; }
+  .sunray-wheel { width: 420px; height: 420px; top: -110px; right: -120px; }
 
   .road-mountains { bottom: 132px; height: 145px; }
-  .road-landmarks-far { bottom: 130px; height: 105px; }
-  .road-landmarks-mid { bottom: 102px; height: 88px; }
+  .road-landmarks-far { bottom: 150px; height: 120px; }
+  .road-landmarks-mid { bottom: 86px; height: 112px; }
   .road-hills-back { bottom: 106px; height: 108px; }
   .road-hills-front { bottom: 82px; height: 92px; }
   .road-surface-layer { bottom: 0; height: 92px; }
