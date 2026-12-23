@@ -1,45 +1,43 @@
 :root {
-  /* Marca Flor de Buenos Aires (solo Gift Cards, logo y acentos sutiles) */
+  /* Colores EXACTOS de la marca Flor de Buenos Aires */
   --accent: #E2103F;
-  --accent-light: #F23861;
-  --accent-dark: #B00C30;
+  --accent-light: #F22E5B;
+  --accent-dark: #B30B31;
+  --brand-grey: #706F6F;
   --seal-a: #EF4375;
   --seal-b: #E2103F;
-  --seal-c: #8C0A27;
-  --glass-bg: rgba(255, 255, 255, 0.86);
-  --glass-border-top: rgba(255, 255, 255, 0.94);
-  --glass-border-bottom: rgba(30, 41, 59, 0.14);
-  --ink: #1E293B;
+  --seal-c: #9E0A2C;
+  --glass-bg: rgba(255, 255, 255, 0.90);
+  --glass-border-top: rgba(255, 255, 255, 0.96);
+  --glass-border-bottom: rgba(112, 111, 111, 0.18);
+  --ink: #222222;
 
-  /* Diorama NATURAL por defecto (Modo Carretera) */
-  --pc-sky-top: #7EC0EE;
-  --pc-sky-bot: #DDF2FC;
-  --pc-sky-horizon: #F2F9F3;
-  --pc-arch-1: rgba(255, 255, 255, 0.24);
-  --pc-arch-2: rgba(255, 255, 255, 0.19);
-  --pc-arch-3: rgba(255, 255, 255, 0.15);
-  --pc-sun: #FFF4C2;
-  --pc-sun-ring: rgba(255, 240, 178, 0.85);
+  /* Diorama NATURAL armónico — Modo Carretera */
+  --pc-sky-top: #65B2E8;
+  --pc-sky-bot: #C6E7FA;
+  --pc-sky-horizon: #ECF7EE;
+  --pc-sun: #FFF4BF;
+  --pc-sun-ring: rgba(255, 238, 168, 0.85);
   --pc-cloud: #FFFFFF;
-  --pc-mt-far: #9CB4C4;
-  --pc-mt-mid: #7492A6;
-  --pc-snow: #F8FAFC;
-  --pc-hill-back: #78B872;
-  --pc-hill-front: #5CA258;
-  --pc-grass-bottom: #4C8E49;
+  --pc-mt-far: #92AFC2;
+  --pc-mt-mid: #6F8FA4;
+  --pc-snow: #FFFFFF;
+  --pc-hill-back: #76B86D;
+  --pc-hill-front: #599E54;
+  --pc-grass-bottom: #478644;
   --pc-road-asphalt: #3E4652;
-  --pc-road-shoulder: #CFD6DE;
-  --pc-veil-edge: rgba(15, 28, 42, 0.08);
+  --pc-road-shoulder: #D2D8DE;
+  --pc-veil-edge: rgba(18, 38, 56, 0.06);
 }
 
-/* Ajustes armónicos naturales para Modo Avión */
+/* Cielo natural luminoso y vivo — Modo Avión */
 body[data-scene="avion"] {
-  --pc-sky-top: #4A9AD6;
-  --pc-sky-bot: #A9DCF7;
-  --pc-sky-horizon: #E4F5FE;
-  --pc-sun: #FFF6CE;
-  --pc-sun-ring: rgba(255, 246, 206, 0.78);
-  --pc-veil-edge: rgba(12, 34, 58, 0.09);
+  --pc-sky-top: #2F86CC;
+  --pc-sky-bot: #76BFEA;
+  --pc-sky-horizon: #D6EFFC;
+  --pc-sun: #FFF6CC;
+  --pc-sun-ring: rgba(255, 244, 194, 0.80);
+  --pc-veil-edge: rgba(12, 36, 62, 0.07);
 }
 
 * {
@@ -75,16 +73,16 @@ html, body {
 .pc-sky {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--pc-sky-top) 0%, var(--pc-sky-bot) 58%, var(--pc-sky-horizon) 100%);
-  transition: background 0.85s ease;
+  background: linear-gradient(180deg, var(--pc-sky-top) 0%, var(--pc-sky-bot) 60%, var(--pc-sky-horizon) 100%);
+  transition: background 0.8s ease;
 }
 
 .pc-grain {
   position: absolute;
   inset: 0;
-  opacity: 0.032;
+  opacity: 0.025;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
 .pc-layer {
@@ -94,75 +92,45 @@ html, body {
   pointer-events: none;
 }
 
-/* Arcos suaves de profundidad */
-.pc-arch-stack {
-  --arch-d: clamp(580px, 128dvh, 1380px);
-  position: absolute;
-  left: 50%;
-  bottom: clamp(92px, 19dvh, 210px);
-  width: var(--arch-d);
-  height: var(--arch-d);
-  transform: translate(-50%, 50%);
-}
-
-.pc-arch-circle {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 -4px 20px rgba(15, 38, 60, 0.08);
-  transition: background 0.8s ease;
-}
-.pc-arch-1 { width: 100%; height: 100%; background: var(--pc-arch-1); }
-.pc-arch-2 { width: 78%;  height: 78%;  background: var(--pc-arch-2); }
-.pc-arch-3 { width: 56%;  height: 56%;  background: var(--pc-arch-3); }
-
-/* Sol cálido natural */
+/* Sol natural */
 .pc-sun-svg {
   position: absolute;
-  top: clamp(32px, 6.5dvh, 84px);
-  left: clamp(7%, 15vw, 22%);
-  width: clamp(104px, 16vw, 206px);
+  top: clamp(28px, 6dvh, 72px);
+  left: clamp(7%, 13vw, 19%);
+  width: clamp(118px, 17vw, 224px);
   height: auto;
   overflow: visible;
   transition: left 0.8s ease, top 0.8s ease;
 }
 body[data-scene="avion"] .pc-sun-svg {
-  left: clamp(58%, 68vw, 76%);
-  top: clamp(28px, 6dvh, 72px);
+  left: clamp(64%, 72vw, 79%);
+  top: clamp(22px, 5.5dvh, 64px);
 }
 .pc-sun-disc { fill: var(--pc-sun); transition: fill 0.8s ease; }
 .pc-sun-rings path { stroke: var(--pc-sun-ring); transition: stroke 0.8s ease; }
 .pc-sun-rings {
   transform-origin: 140px 140px;
-  animation: slowOrbit 56s linear infinite;
+  animation: slowOrbit 62s linear infinite;
 }
 @keyframes slowOrbit {
   from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  to   { transform: rotate(360deg); }
 }
 
-/* Nubes limpias del SVG PLANE */
-.pc-cloud {
+/* Nubes dispersas orgánicas */
+.sky-cloud {
   position: absolute;
   height: auto;
-  opacity: 0.92;
   filter: drop-shadow(0 6px 12px rgba(15, 42, 68, 0.12));
+  animation: skyCloudDrift linear infinite;
 }
-.pc-cloud-fill { fill: var(--pc-cloud); }
-
-.pc-cloud-a { top: 11%; right: 10%; width: clamp(112px, 14vw, 195px); animation: driftCloud 36s ease-in-out infinite alternate; }
-.pc-cloud-b { top: 20%; left: 6%;   width: clamp(88px, 11vw, 152px);  opacity: 0.84; animation: driftCloud 44s ease-in-out infinite alternate-reverse; }
-.pc-cloud-c { top: 34%; right: 20%; width: clamp(80px, 9.5vw, 134px); opacity: 0.78; animation: driftCloud 40s ease-in-out infinite alternate; }
-.pc-cloud-d { top: 14%; left: 32%;  width: clamp(92px, 11.5vw, 156px); opacity: 0.65; animation: driftCloud 48s ease-in-out infinite alternate-reverse; }
-
-@keyframes driftCloud {
-  from { transform: translateX(-22px); }
-  to   { transform: translateX(26px); }
+.sky-cloud path { fill: #FFFFFF; }
+@keyframes skyCloudDrift {
+  from { transform: translateX(-22vw); }
+  to   { transform: translateX(124vw); }
 }
 
-/* Transición limpia entre escenas */
+/* Transición entre escenas */
 .scene-group {
   position: absolute;
   inset: 0;
@@ -174,80 +142,62 @@ body[data-scene="carretera"] .scene-carretera { opacity: 1; }
 body[data-scene="avion"] .scene-avion         { opacity: 1; }
 
 /* ==========================================================================
-   MODO AVIÓN: CIELO, NUBES DE ALTURA, MONUMENTOS Y AVIÓN PAPER-CUT
+   MODO AVIÓN: CIELO PINTORESCO, AVES, NUBES VARIADAS Y AVIÓN LIMPIO
    ========================================================================== */
-.avion-landmarks {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: clamp(48px, 10dvh, 96px);
-}
-.avion-landmarks svg {
-  width: min(760px, 92vw);
+.sky-bird {
+  position: absolute;
   height: auto;
-  opacity: 0.24;
-  filter: drop-shadow(0 6px 14px rgba(15, 38, 60, 0.10));
+  animation: birdGlide 26s linear infinite;
 }
-.landmark-silhouettes path {
-  fill: #FFFFFF;
+.bird-1 { top: 24%; left: 0; width: 34px; animation-duration: 24s; animation-delay: -6s; }
+.bird-2 { top: 27%; left: 0; width: 26px; animation-duration: 26s; animation-delay: -10s; }
+.bird-3 { top: 21%; left: 0; width: 22px; animation-duration: 28s; animation-delay: -14s; }
+@keyframes birdGlide {
+  from { transform: translate3d(-10vw, 12px, 0); }
+  50%  { transform: translate3d(52vw, -10px, 0); }
+  to   { transform: translate3d(112vw, 6px, 0); }
 }
 
 .avion-cloud-bank {
   top: auto;
-  left: -10vw;
-  right: -10vw;
+  left: -8vw;
+  right: -8vw;
   overflow: visible;
 }
 .avion-bank-back {
-  bottom: clamp(40px, 8dvh, 92px);
-  height: clamp(140px, 24dvh, 220px);
+  bottom: clamp(46px, 8dvh, 96px);
+  height: clamp(140px, 24dvh, 230px);
 }
 .avion-bank-front {
-  bottom: -24px;
-  height: clamp(120px, 21dvh, 196px);
+  bottom: -16px;
+  height: clamp(110px, 18dvh, 185px);
 }
-.avion-cloud-strip {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-.avion-puff {
+.avion-org-cloud {
   position: absolute;
-  bottom: 0;
-  border-radius: 999px 999px 0 0;
-  background: #FFFFFF;
-  box-shadow: 0 -6px 16px rgba(15, 48, 78, 0.12);
-  animation: puffScroll 28s linear infinite;
+  height: auto;
+  filter: drop-shadow(0 6px 14px rgba(14, 46, 78, 0.14));
+  animation: bankCloudDrift linear infinite;
 }
-.avion-bank-back .avion-puff {
-  opacity: 0.72;
-  background: #EFF8FE;
-  animation-duration: 42s;
-}
-.avion-bank-front .avion-puff {
-  opacity: 0.96;
-  animation-duration: 24s;
-}
-@keyframes puffScroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-18vw); }
+.avion-bank-back .avion-org-cloud path { fill: rgba(240, 248, 255, 0.86); }
+.avion-bank-front .avion-org-cloud path { fill: rgba(255, 255, 255, 0.96); }
+@keyframes bankCloudDrift {
+  from { transform: translateX(120vw); }
+  to   { transform: translateX(-38vw); }
 }
 
-/* Avión + Estela recorriendo el cielo */
-.avion-hero-layer {
-  overflow: hidden;
-}
+/* Avión comercial limpio + estela sutil */
+.avion-hero-layer { overflow: hidden; }
 .avion-fly-track {
   position: absolute;
-  top: clamp(78px, 14dvh, 152px);
+  top: clamp(72px, 13.5dvh, 146px);
   left: 0;
-  width: clamp(235px, 32vw, 390px);
+  width: clamp(230px, 28vw, 370px);
   will-change: transform;
-  animation: planeCruise 22s linear infinite;
+  animation: planeCruise 19s linear infinite;
 }
 .avion-bob {
-  filter: drop-shadow(0 12px 16px rgba(12, 42, 72, 0.22));
-  animation: planeBob 4.2s ease-in-out infinite;
+  filter: drop-shadow(0 12px 14px rgba(12, 42, 74, 0.22));
+  animation: planeBob 3.8s ease-in-out infinite;
 }
 .avion-svg {
   width: 100%;
@@ -255,48 +205,75 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   display: block;
   overflow: visible;
 }
-.plane-trail-back {
-  fill: rgba(255, 255, 255, 0.42);
-}
-.plane-trail-front {
-  fill: rgba(255, 255, 255, 0.68);
-}
-.plane-body {
-  fill: #FFFFFF;
-}
-
 @keyframes planeCruise {
-  0%   { transform: translate3d(-112%, 44px, 0) rotate(-3deg); opacity: 0; }
-  7%   { opacity: 1; }
-  50%  { transform: translate3d(38vw, -8px, 0) rotate(-1deg); opacity: 1; }
-  91%  { opacity: 1; }
-  100% { transform: translate3d(calc(100vw + 18%), -52px, 0) rotate(-3deg); opacity: 0; }
+  0%   { transform: translate3d(-115%, 48px, 0) rotate(-3deg); opacity: 0; }
+  6%   { opacity: 1; }
+  50%  { transform: translate3d(42vw, 2px, 0) rotate(-2deg); opacity: 1; }
+  92%  { opacity: 1; }
+  100% { transform: translate3d(calc(100vw + 20%), -44px, 0) rotate(-3deg); opacity: 0; }
 }
 @keyframes planeBob {
-  0%, 100% { transform: translateY(0) rotate(-0.8deg); }
-  50%      { transform: translateY(-9px) rotate(1.1deg); }
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
 }
 
 /* ==========================================================================
-   MODO CARRETERA: SIERRAS, COLINAS, RUTA ASFALTADA Y MICRO DOBLE PISO
+   MODO CARRETERA: SIERRAS, MONUMENTOS DERECHOS EN SUELO, ÁRBOLES, RUTA Y MICRO
    ========================================================================== */
 .road-mountains {
   top: auto;
-  bottom: clamp(92px, 17dvh, 158px);
+  bottom: clamp(92px, 17dvh, 160px);
   left: -8vw;
   right: -8vw;
-  height: clamp(140px, 27dvh, 260px);
+  height: clamp(142px, 26dvh, 255px);
 }
 .road-mountains svg {
   width: 100%;
   height: 100%;
   display: block;
-  filter: drop-shadow(0 -5px 12px rgba(24, 52, 74, 0.12));
+  filter: drop-shadow(0 -4px 10px rgba(24, 52, 74, 0.12));
 }
 .mt-far { fill: var(--pc-mt-far); }
 .mt-mid { fill: var(--pc-mt-mid); }
 .mt-snow-far { fill: var(--pc-snow); opacity: 0.92; }
-.mt-snow-mid { fill: var(--pc-snow); opacity: 0.86; }
+.mt-snow-mid { fill: var(--pc-snow); opacity: 0.88; }
+
+/* Monumentos turísticos DERECHOS apoyados en el suelo */
+.road-landmarks-far {
+  top: auto;
+  bottom: clamp(92px, 16.5dvh, 152px);
+  left: -6vw;
+  right: -6vw;
+  height: clamp(120px, 22dvh, 220px);
+  overflow: visible;
+}
+.road-landmarks-mid {
+  top: auto;
+  bottom: clamp(66px, 12dvh, 112px);
+  left: -6vw;
+  right: -6vw;
+  height: clamp(100px, 18dvh, 180px);
+  overflow: visible;
+}
+.road-landmark {
+  position: absolute;
+  bottom: 0;
+  height: auto;
+  transform-origin: bottom center;
+  animation: landmarkPass linear infinite;
+}
+.road-landmarks-far .road-landmark {
+  opacity: 0.72;
+  filter: drop-shadow(0 3px 6px rgba(22, 48, 70, 0.12));
+}
+.road-landmarks-mid .road-landmark {
+  opacity: 0.94;
+  filter: drop-shadow(0 5px 8px rgba(18, 42, 26, 0.18));
+}
+@keyframes landmarkPass {
+  from { transform: translateX(120vw); }
+  to   { transform: translateX(-34vw); }
+}
 
 .road-hills-back {
   top: auto;
@@ -328,7 +305,6 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
 }
 .hill-front { fill: var(--pc-hill-front); }
 
-/* Árboles naturales pasando al costado de la ruta */
 .road-scenery-track {
   position: absolute;
   inset: 0;
@@ -344,7 +320,7 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   animation: treePass 18s linear infinite;
 }
 @keyframes treePass {
-  from { transform: translateX(118vw); }
+  from { transform: translateX(120vw); }
   to   { transform: translateX(-28vw); }
 }
 
@@ -359,13 +335,11 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   flex-direction: column;
   justify-content: flex-end;
 }
-
 .road-shoulder-top {
   height: 7px;
   background: var(--pc-road-shoulder);
-  box-shadow: 0 -3px 8px rgba(15, 25, 34, 0.15);
+  box-shadow: 0 -3px 8px rgba(15, 25, 34, 0.14);
 }
-
 .road-asphalt {
   position: relative;
   height: clamp(40px, 7.2dvh, 62px);
@@ -374,8 +348,6 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   display: flex;
   align-items: center;
 }
-
-/* Línea central discontinua animada (sensación de marcha suave hacia la derecha) */
 .road-dashes {
   position: absolute;
   left: 0;
@@ -385,18 +357,17 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   height: 4px;
   background: repeating-linear-gradient(
     90deg,
-    rgba(255, 248, 220, 0.92) 0px,
-    rgba(255, 248, 220, 0.92) 48px,
+    rgba(255, 248, 220, 0.94) 0px,
+    rgba(255, 248, 220, 0.94) 48px,
     transparent 48px,
     transparent 92px
   );
-  animation: roadScroll 1.25s linear infinite;
+  animation: roadScroll 1.2s linear infinite;
 }
 @keyframes roadScroll {
   from { transform: translate3d(0, -50%, 0); }
   to   { transform: translate3d(-92px, -50%, 0); }
 }
-
 .road-grass-bottom {
   height: clamp(18px, 3.2dvh, 30px);
   background: linear-gradient(180deg, #5BA156 0%, var(--pc-grass-bottom) 100%);
@@ -407,7 +378,7 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   position: absolute;
   bottom: clamp(32px, 5.8dvh, 52px);
   left: 0;
-  width: clamp(176px, 23vw, 276px);
+  width: clamp(182px, 24vw, 286px);
   z-index: 4;
   will-change: transform;
   animation: busCruise 22s linear infinite;
@@ -422,17 +393,11 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   display: block;
   overflow: visible;
 }
-
-/* Ruedas girando alrededor de sus ejes exactos (inverso porque el <g> padre está espejado) */
-.bus-wheel-front {
-  transform-box: fill-box;
-  transform-origin: center center;
-  animation: wheelSpin 0.88s linear infinite;
-}
+.bus-wheel-front,
 .bus-wheel-rear {
   transform-box: fill-box;
   transform-origin: center center;
-  animation: wheelSpin 0.88s linear infinite;
+  animation: wheelSpin 0.85s linear infinite;
 }
 @keyframes wheelSpin {
   from { transform: rotate(0deg); }
@@ -450,29 +415,24 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
 .pc-calm-veil {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.04) 40%, var(--pc-veil-edge) 100%);
+  background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.02) 45%, var(--pc-veil-edge) 100%);
   pointer-events: none;
 }
 
-/* Responsive diorama móvil */
 @media (max-width: 720px) {
-  .pc-sun-svg { left: 6%; top: 9%; width: 86px; }
-  body[data-scene="avion"] .pc-sun-svg { left: auto; right: 7%; top: 9%; }
-  .pc-cloud-a { top: 10%; right: 6%; width: 88px; }
-  .pc-cloud-b { top: 18%; left: 4%;  width: 74px; }
-  .pc-cloud-c { top: 28%; right: 16%; width: 66px; }
-  .pc-cloud-d { display: none; }
+  .pc-sun-svg { left: 5%; top: 8%; width: 92px; }
+  body[data-scene="avion"] .pc-sun-svg { left: auto; right: 5%; top: 8%; }
+  .avion-fly-track { top: 13%; width: 205px; }
 
-  .avion-fly-track { top: 12%; width: 215px; }
-  .avion-landmarks svg { width: 98vw; opacity: 0.22; }
-
-  .road-mountains { bottom: 132px; height: 155px; }
-  .road-hills-back { bottom: 106px; height: 112px; }
-  .road-hills-front { bottom: 82px; height: 96px; }
+  .road-mountains { bottom: 132px; height: 145px; }
+  .road-landmarks-far { bottom: 130px; height: 105px; }
+  .road-landmarks-mid { bottom: 102px; height: 88px; }
+  .road-hills-back { bottom: 106px; height: 108px; }
+  .road-hills-front { bottom: 82px; height: 92px; }
   .road-surface-layer { bottom: 0; height: 92px; }
   .road-asphalt { height: 50px; }
   .road-grass-bottom { height: 36px; }
-  .bus-runner { bottom: 52px; width: 168px; }
+  .bus-runner { bottom: 52px; width: 174px; }
 }
 
 /* ==========================================================================
@@ -520,11 +480,7 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   align-items: center;
   gap: 10px;
 }
-
-.invalid-card {
-  border-color: #FECDD3;
-}
-
+.invalid-card { border-color: #FECDD3; }
 .status-spinner {
   width: 40px;
   height: 40px;
@@ -535,7 +491,6 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   margin-bottom: 4px;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-
 .status-icon-wrap {
   width: 56px;
   height: 56px;
@@ -548,7 +503,6 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   font-size: 24px;
   font-weight: 800;
 }
-
 .status-kicker {
   font-family: 'Barlow Semi Condensed', sans-serif;
   font-size: 11px;
@@ -559,21 +513,14 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   padding: 4px 10px;
   border-radius: 999px;
 }
-
 .status-title {
   font-family: 'Barlow Semi Condensed', sans-serif;
   font-size: 24px;
   font-weight: 800;
-  color: #1E293B;
+  color: #222222;
   line-height: 1.15;
 }
-
-.status-desc {
-  font-size: 13.5px;
-  color: #475569;
-  line-height: 1.5;
-}
-
+.status-desc { font-size: 13.5px; color: #555555; line-height: 1.5; }
 .invalid-meta {
   width: 100%;
   background: #F8FAFC;
@@ -584,18 +531,16 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   color: #334155;
   line-height: 1.5;
 }
-
 .status-token-badge {
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
   font-weight: 700;
-  color: #1E293B;
+  color: #222222;
   background: #F1F5F9;
   padding: 6px 12px;
   border-radius: 8px;
   border: 1px dashed #CBD5E1;
 }
-
 .status-wa-btn {
   margin-top: 6px;
   background: #25D366;
@@ -609,11 +554,8 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   padding: 12px 20px;
   border-radius: 999px;
   box-shadow: 0 8px 20px rgba(37, 211, 102, 0.28);
-  transition: transform 0.2s ease;
 }
-.status-wa-btn:hover { transform: translateY(-2px); }
 
-/* Banner superior de verificación al escanear QR (?verify=1) */
 .verify-banner {
   position: fixed;
   top: max(62px, calc(env(safe-area-inset-top) + 52px));
@@ -623,11 +565,11 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background: #0F172A;
+  background: #1A1A1A;
   color: #FFFFFF;
   padding: 9px 14px;
   border-radius: 999px;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
   border: 1.5px solid #22C55E;
   max-width: calc(100vw - 20px);
 }
@@ -635,7 +577,7 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
 .verify-dot { width: 10px; height: 10px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 10px #22C55E; flex-shrink: 0; }
 .verify-copy { display: flex; flex-direction: column; line-height: 1.2; }
 .verify-copy strong { font-family: 'Barlow Semi Condensed', sans-serif; font-size: 13px; letter-spacing: 0.06em; color: #86EFAC; }
-.verify-copy small { font-size: 10.5px; color: #CBD5E1; }
+.verify-copy small { font-size: 10.5px; color: #E2E8F0; }
 #verify-close-btn { border: none; background: rgba(255,255,255,0.14); color: #FFF; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-weight: 700; }
 
 /* ==========================================================================
@@ -650,21 +592,20 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.16) 0%, rgba(15, 23, 42, 0.44) 100%);
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.14) 0%, rgba(20, 20, 22, 0.42) 100%);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   cursor: pointer;
 }
 
 .envelope-scene { perspective: 1400px; perspective-origin: 50% 35%; }
-
 .envelope-card {
   position: relative;
-  width: min(88vw, 412px);
+  width: min(88vw, 420px);
   aspect-ratio: 1.54 / 1;
   transform-style: preserve-3d;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  filter: drop-shadow(0 30px 44px rgba(10, 18, 28, 0.32));
+  filter: drop-shadow(0 30px 44px rgba(10, 14, 18, 0.30));
 }
 .envelope-card:hover { transform: translateY(-4px) rotateX(2deg); }
 
@@ -672,20 +613,18 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   position: absolute;
   inset: 0;
   border-radius: 6px;
-  background: #ECEEF2;
+  background: #ECEEF0;
   overflow: hidden;
   z-index: 1;
 }
-
 .envelope-liner {
   position: absolute;
   inset: 4px 4px auto 4px;
   height: 68%;
   background:
     repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 0px, rgba(255, 255, 255, 0.08) 1px, transparent 1px, transparent 11px),
-    linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+    linear-gradient(180deg, #706F6F 0%, #4E4D4D 100%);
 }
-
 .envelope-peek {
   position: absolute;
   left: 6%;
@@ -706,7 +645,6 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   pointer-events: none;
   border-top: 1px solid rgba(255, 255, 255, 0.55);
 }
-
 .peek-line { width: 34px; height: 2px; background: rgba(255, 255, 255, 0.72); margin-bottom: 2px; border-radius: 2px; }
 .peek-brand { font-family: 'Barlow Semi Condensed', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
 .peek-sub { font-size: 8.5px; font-weight: 600; letter-spacing: 0.18em; opacity: 0.90; }
@@ -721,33 +659,29 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding: clamp(12px, 3.4vw, 20px);
+  padding: clamp(12px, 3.2vw, 18px);
 }
-
 .env-fold { position: absolute; inset: 0; pointer-events: none; }
-.env-left { background: linear-gradient(120deg, #F6F7F9 0%, #E7EBF0 100%); clip-path: polygon(0 0, 52% 52%, 0 100%); }
-.env-right { background: linear-gradient(240deg, #F2F4F7 0%, #E2E7EE 100%); clip-path: polygon(100% 0, 48% 52%, 100% 100%); }
+.env-left { background: linear-gradient(120deg, #F8F8F9 0%, #EBEDEF 100%); clip-path: polygon(0 0, 52% 52%, 0 100%); }
+.env-right { background: linear-gradient(240deg, #F5F6F7 0%, #E7E9EC 100%); clip-path: polygon(100% 0, 48% 52%, 100% 100%); }
 .env-bottom {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F4F6F9 62%, #E8ECF2 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F7F8 64%, #ECEDEF 100%);
   clip-path: polygon(0 100%, 50% 42%, 100% 100%);
   filter: drop-shadow(0 -2px 6px rgba(15, 23, 42, 0.10));
 }
-
 .env-grain {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.035;
+  opacity: 0.028;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
-
 .env-frame { position: absolute; inset: 8px; border-radius: 3px; border: 1px solid rgba(226, 16, 63, 0.16); pointer-events: none; }
 
 .envelope-info { position: relative; z-index: 4; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: auto; }
-.env-logo-img { height: clamp(24px, 6vw, 31px); width: auto; object-fit: contain; mix-blend-mode: multiply; margin-bottom: 2px; }
-.envelope-tag { font-size: 9px; font-weight: 800; letter-spacing: 0.2em; color: #E2103F; }
-.envelope-info strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(20px, 5vw, 25px); font-weight: 700; color: #1E293B; line-height: 1.05; }
-.envelope-info small { font-size: clamp(10.5px, 2.7vw, 11.5px); color: #475569; font-weight: 500; }
+.env-logo-img { height: clamp(32px, 7.6vw, 40px); width: auto; object-fit: contain; mix-blend-mode: multiply; filter: brightness(1.05) contrast(1.08); margin-bottom: 1px; }
+.envelope-info strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(20px, 5vw, 25px); font-weight: 700; color: #222222; line-height: 1.05; }
+.envelope-info small { font-size: clamp(10.5px, 2.7vw, 11.5px); color: #706F6F; font-weight: 600; }
 
 .envelope-flap-wrap {
   position: absolute;
@@ -756,9 +690,8 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   transform-origin: top center;
   transform-style: preserve-3d;
   z-index: 5;
-  filter: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.15));
+  filter: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.14));
 }
-
 .flap-front, .flap-back {
   position: absolute;
   inset: 0;
@@ -766,35 +699,34 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
-.flap-front { background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 72%, #E2E8F0 100%); }
-.flap-crease { position: absolute; inset: 0; border-top: 1px solid #FFFFFF; background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, transparent 45%, rgba(15, 23, 42, 0.04) 100%); }
+.flap-front { background: linear-gradient(180deg, #FFFFFF 0%, #F4F5F6 74%, #E8EAEB 100%); }
+.flap-crease { position: absolute; inset: 0; border-top: 1px solid #FFFFFF; background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, transparent 45%, rgba(0, 0, 0, 0.03) 100%); }
 .flap-back {
   background:
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.08) 0px, rgba(255, 255, 255, 0.08) 1px, transparent 1px, transparent 11px),
-    linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+    linear-gradient(180deg, #706F6F 0%, #4E4D4D 100%);
   transform: rotateX(180deg);
 }
 
 .envelope-seal {
   position: absolute;
-  top: 52%; left: 50%;
+  top: 50%; left: 50%;
   transform: translate(-50%, -50%) translateZ(4px);
-  width: clamp(66px, 16vw, 78px);
-  height: clamp(66px, 16vw, 78px);
+  width: clamp(70px, 16.5vw, 84px);
+  height: clamp(70px, 16.5vw, 84px);
   display: grid;
   place-items: center;
   z-index: 6;
-  filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.32));
+  filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.28));
   transition: transform 0.25s ease;
 }
 .envelope-card:hover .envelope-seal { transform: translate(-50%, -50%) translateZ(4px) scale(1.05); }
 .wax-shape { position: absolute; inset: 0; width: 100%; height: 100%; }
 .seal-emblem {
   position: relative;
-  width: 56%;
+  width: 54%;
   height: auto;
-  fill: rgba(255, 248, 240, 0.94);
-  filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.28)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.22));
+  transform: translate(-1%, -2%);
 }
 
 .tap-hint {
@@ -804,8 +736,8 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   gap: 10px;
   padding: 8px 16px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(34, 34, 34, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
   font-size: clamp(11px, 2.8vw, 12.5px);
   font-weight: 500;
@@ -814,7 +746,7 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
 .tap-line { width: 14px; height: 1px; background: rgba(255, 255, 255, 0.65); }
 
 /* ==========================================================================
-   HUD FLOTANTE LIMPIO
+   HUD FLOTANTE LIMPIO (USANDO #E2103F Y #706F6F)
    ========================================================================== */
 .glass-pill {
   background: var(--glass-bg);
@@ -822,8 +754,8 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   -webkit-backdrop-filter: blur(12px) saturate(1.1);
   border-top: 1px solid var(--glass-border-top);
   border-bottom: 1px solid var(--glass-border-bottom);
-  border-left: 1px solid rgba(255, 255, 255, 0.56);
-  border-right: 1px solid rgba(255, 255, 255, 0.56);
+  border-left: 1px solid rgba(255, 255, 255, 0.62);
+  border-right: 1px solid rgba(255, 255, 255, 0.62);
   border-radius: 999px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
 }
@@ -855,28 +787,27 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
 .brand-badge .sep { opacity: 0.35; }
 
 .palette-bar { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 6px; }
-
 .swatch-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   border: 1px solid transparent;
   background: transparent;
-  padding: 5px 10px 5px 6px;
+  padding: 5px 11px 5px 6px;
   border-radius: 999px;
   cursor: pointer;
-  color: #1E293B;
+  color: #4A4A4A;
   font-family: 'Barlow Semi Condensed', sans-serif;
   font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
-.swatch-dot { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid #FFFFFF; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.20); flex-shrink: 0; }
-.swatch-btn:hover { background: rgba(30, 41, 59, 0.06); }
-.swatch-btn.is-active { background: #1E293B; color: #FFFFFF; border-color: #1E293B; }
+.swatch-dot { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid #FFFFFF; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.20); flex-shrink: 0; }
+.swatch-btn:hover { background: rgba(112, 111, 111, 0.08); }
+.swatch-btn.is-active { background: #222222; color: #FFFFFF; border-color: #222222; }
 
 @media (max-width: 520px) {
   .swatch-btn { padding: 4px 8px 4px 5px; font-size: 11px; gap: 4px; }
@@ -894,7 +825,7 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   gap: 8px;
   padding: 5px 6px 5px 12px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(34, 34, 34, 0.90);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: #FFFFFF;
@@ -909,9 +840,9 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
 }
 .inspect-bar.is-visible { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
 
-.zoom-controls { display: inline-flex; align-items: center; gap: 2px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 2px; }
+.zoom-controls { display: inline-flex; align-items: center; gap: 2px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 2px; }
 .zoom-btn { border: none; background: transparent; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; min-width: 26px; height: 24px; border-radius: 999px; cursor: pointer; display: grid; place-items: center; }
-.zoom-btn:hover, .zoom-btn:active { background: rgba(255, 255, 255, 0.2); }
+.zoom-btn:hover, .zoom-btn:active { background: rgba(255, 255, 255, 0.22); }
 .zoom-readout { font-size: 10.5px; font-weight: 600; min-width: 40px; padding: 0 4px; font-variant-numeric: tabular-nums; }
 .btn-close-inspect { border: none; border-radius: 999px; background: var(--accent); color: #FFFFFF; font-family: inherit; font-size: 11px; font-weight: 700; padding: 5px 11px; cursor: pointer; }
 
@@ -929,24 +860,22 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
   opacity: 0;
   pointer-events: none;
 }
-
 .micro-hint {
   font-size: clamp(10px, 2.5vw, 11.5px);
   font-weight: 500;
   color: #FFFFFF;
-  background: rgba(15, 23, 42, 0.62);
+  background: rgba(34, 34, 34, 0.68);
   padding: 4px 12px;
   border-radius: 999px;
   white-space: nowrap;
 }
 .micro-hint.is-hidden { opacity: 0; pointer-events: none; }
-
 .hud-bottom { pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; padding: 5px; max-width: 100%; }
 
 .btn-pill {
   border: none;
   background: transparent;
-  color: #1E293B;
+  color: #222222;
   font-family: inherit;
   font-size: clamp(11px, 2.9vw, 13px);
   font-weight: 600;
@@ -958,7 +887,7 @@ body[data-scene="avion"] .scene-avion         { opacity: 1; }
 }
 .btn-pill:active { transform: scale(0.96); }
 .btn-pill.is-active { background: var(--accent); color: #FFFFFF; box-shadow: 0 3px 12px rgba(226, 16, 63, 0.28); }
-.btn-pill.btn-cta { background: #1E293B; color: #FFFFFF; }
+.btn-pill.btn-cta { background: #706F6F; color: #FFFFFF; }
 
 @media (max-width: 360px) {
   .hud-top { left: 8px; right: 8px; }
