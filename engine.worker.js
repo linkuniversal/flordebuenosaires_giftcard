@@ -1,23 +1,21 @@
-// engine.worker.js — Web Worker para textura normal fina de papel algodón/lino en tarjetas 3D
+// engine.worker.js — Acabado satinado sedoso ultra-sutil (cero tramado/arpillera sobre textos y QR)
 
-function generateCottonPaperMaps(width, height) {
+function generateSatinPaperMaps(width, height) {
   const count = width * height;
   const heightField = new Float32Array(count);
   const normalData = new Uint8ClampedArray(count * 4);
 
   for (let y = 0; y < height; y++) {
-    const weaveY = Math.sin(y * 1.35) * 0.14;
     for (let x = 0; x < width; x++) {
-      const weaveX = Math.sin(x * 1.35) * 0.14;
-      const cross = Math.sin((x + y) * 0.55) * 0.06;
+      // Micro-grano sedoso muy tenue, sin líneas ni ruido duro
       const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-      const grain = (hash - Math.floor(hash) - 0.5) * 0.18;
-
-      heightField[y * width + x] = 0.5 + weaveX + weaveY + cross + grain;
+      const micro = (hash - Math.floor(hash) - 0.5) * 0.06;
+      const softWave = Math.sin(x * 0.035) * Math.cos(y * 0.035) * 0.02;
+      heightField[y * width + x] = 0.5 + micro + softWave;
     }
   }
 
-  const strength = 1.65;
+  const strength = 0.22;
   for (let y = 0; y < height; y++) {
     const ym = y > 0 ? y - 1 : 0;
     const yp = y < height - 1 ? y + 1 : height - 1;
@@ -44,7 +42,7 @@ function generateCottonPaperMaps(width, height) {
 self.onmessage = (e) => {
   const { type, width = 1024, height = 640 } = e.data || {};
   if (type === 'BUILD_PAPER_MAPS') {
-    const normalData = generateCottonPaperMaps(width, height);
+    const normalData = generateSatinPaperMaps(width, height);
     self.postMessage(
       {
         type: 'PAPER_MAPS_READY',
