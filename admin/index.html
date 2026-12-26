@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Gift Cards — Flor de Buenos Aires</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #E2103F;
+      --red-dark: #B30B31;
+      --grey: #706F6F;
+      --ink: #1E293B;
+      --muted: #64748B;
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --green: #15803D;
+      --green-bg: #DCFCE7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --wa: #16A34A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      line-height: 1.45;
+    }
+    [hidden] { display: none !important; }
+
+    /* LOGIN */
+    .login-wrap {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: linear-gradient(155deg, #FFF5F7 0%, #F4F6F9 55%, #ECEFF4 100%);
+    }
+    .login-card {
+      width: min(100%, 400px);
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 32px 26px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.10);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .login-logo {
+      height: 52px;
+      max-width: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      margin-bottom: 14px;
+    }
+    .login-kicker {
+      display: inline-block;
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--red);
+      background: #FFF0F4;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .login-card h1 {
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .login-card p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .field {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      background: #FFFFFF;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(226, 16, 63, 0.14);
+    }
+    .textarea { min-height: 88px; resize: vertical; }
+    .login-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s, background 0.18s, opacity 0.18s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-primary { background: var(--red); color: #FFF; }
+    .btn-primary:hover:not(:disabled) { background: var(--red-dark); }
+    .btn-dark { background: #1E293B; color: #FFF; }
+    .btn-dark:hover:not(:disabled) { background: #0F172A; }
+    .btn-light { background: #F1F5F9; color: #1E293B; border: 1px solid #E2E8F0; }
+    .btn-light:hover:not(:disabled) { background: #E2E8F0; }
+    .btn-wa { background: var(--wa); color: #FFF; }
+    .btn-wa:hover:not(:disabled) { background: #15803D; }
+    .btn-danger-soft { background: var(--danger-bg); color: var(--danger); }
+    .btn-success-soft { background: var(--green-bg); color: var(--green); }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+
+    /* APP LAYOUT */
+    .topbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-row img {
+      height: 36px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .brand-tag {
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--grey);
+      padding-left: 12px;
+      border-left: 2px solid var(--border);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* QUOTA CARD */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .stat-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+    .stat-value span { font-size: 20px; color: var(--muted); font-weight: 700; }
+    .progress-track {
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--red) 0%, #F43F5E 100%);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .quota-banner {
+      background: #FFF1F2;
+      border: 1.5px solid #FECDD3;
+      color: #9F1239;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    /* CONTROLS */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .search-box {
+      flex: 1 1 260px;
+      max-width: 440px;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .pill.is-active {
+      background: var(--ink);
+      color: #FFF;
+      border-color: var(--ink);
+    }
+
+    /* CARD LIST */
+    .cards-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+    .gc-item {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .gc-item.is-inactive {
+      opacity: 0.80;
+      background: #FAFAFA;
+    }
+    .gc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .badge-active { background: var(--green-bg); color: var(--green); }
+    .badge-inactive { background: var(--danger-bg); color: var(--danger); }
+    .badge-mode { background: #F1F5F9; color: #334155; }
+    .gc-title {
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .gc-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .gc-amount {
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--red);
+    }
+    .gc-detail {
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .gc-msg {
+      font-size: 13.5px;
+      color: #475569;
+      background: #F8FAFC;
+      border-left: 3px solid var(--red);
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+    }
+    .gc-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px solid #F1F5F9;
+    }
+    .token-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1E293B;
+      background: #F1F5F9;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .gc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 44px 20px;
+      background: #FFF;
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 18px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.54);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      width: min(100%, 560px);
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .modal-head h2 {
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-full { grid-column: 1 / -1; }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #FFF;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.30);
+      z-index: 80;
+    }
+
+    @media (max-width: 760px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stats-grid .stat-card:first-child { grid-column: 1 / -1; }
+      .form-grid { grid-template-columns: 1fr; }
+      .cards-list { grid-template-columns: 1fr; }
+      .brand-tag { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <section id="login-view" class="login-wrap">
+    <form id="login-form" class="login-card">
+      <img class="login-logo" src="../logo-14.webp" alt="Flor de Buenos Aires" />
+      <span class="login-kicker">PANEL ADMINISTRADOR</span>
+      <h1>Gestión de Gift Cards</h1>
+      <p>Ingresá tu contraseña para crear, editar y enviar tus Gift Cards digitales.</p>
+      <div id="login-error" class="login-error" hidden></div>
+      <div class="field">
+        <label for="login-pass">Contraseña de acceso</label>
+        <input id="login-pass" class="input" type="password" placeholder="Ingresá tu clave" autocomplete="current-password" required />
+      </div>
+      <button id="login-btn" class="btn btn-primary btn-full" type="submit">Ingresar al Panel</button>
+    </form>
+  </section>
+
+  <!-- APP -->
+  <div id="app-view" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-row">
+          <img src="../logo-14.webp" alt="Flor de Buenos Aires" />
+          <span class="brand-tag">Admin Gift Cards</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-new" class="btn btn-primary" type="button">+ Nueva Gift Card</button>
+          <button id="btn-refresh" class="btn btn-light btn-sm" type="button">↻ Actualizar</button>
+          <button id="btn-logout" class="btn btn-light btn-sm" type="button">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Cupo utilizado del paquete</div>
+          <div class="stat-value" id="stat-quota">0 <span>/ 30</span></div>
+          <div class="progress-track"><div class="progress-fill" id="quota-bar" style="width:0%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Disponibles para emitir</div>
+          <div class="stat-value" id="stat-remaining" style="color:var(--green)">30</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Activas / Canjeadas</div>
+          <div class="stat-value" id="stat-active-ratio">0 <span>/ 0</span></div>
+        </div>
+      </div>
+
+      <div id="quota-banner" class="quota-banner" hidden>
+        Ya emitiste las 30 Gift Cards incluidas en tu paquete. Podés seguir editando, consultando y marcando canjes en las existentes. Para ampliar el cupo, contactá a tu proveedor.
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <input id="search-input" class="input" type="search" placeholder="Buscar por nombre, monto, detalle o token…" />
+        </div>
+        <div class="filter-pills" id="filter-pills">
+          <button type="button" class="pill is-active" data-filter="all">Todas</button>
+          <button type="button" class="pill" data-filter="active">Activas</button>
+          <button type="button" class="pill" data-filter="inactive">Canjeadas</button>
+        </div>
+      </div>
+
+      <div id="cards-list" class="cards-list">
+        <div class="empty-state">Cargando Gift Cards…</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL CREAR / EDITAR -->
+  <div id="card-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h2 id="modal-title">Nueva Gift Card</h2>
+        <button id="modal-close" class="btn btn-light btn-sm" type="button">✕</button>
+      </div>
+      <form id="card-form">
+        <input type="hidden" id="f-token" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-recipient">Para (Destinatario) *</label>
+            <input id="f-recipient" class="input" type="text" placeholder="Ej: Pedro Gómez" required />
+          </div>
+          <div class="field">
+            <label for="f-sender">De (Remitente)</label>
+            <input id="f-sender" class="input" type="text" placeholder="Ej: Luciana" />
+          </div>
+          <div class="field">
+            <label for="f-amount">Monto / Valor *</label>
+            <input id="f-amount" class="input" type="text" placeholder="Ej: $180.000 ARS" required />
+          </div>
+          <div class="field">
+            <label for="f-mode">Diseño / Modo de viaje</label>
+            <select id="f-mode" class="select">
+              <option value="carretera">🚌 Modo Carretera (Rojo Marca)</option>
+              <option value="avion">✈ Modo Avión (Gris Marca)</option>
+            </select>
+          </div>
+          <div class="field form-full">
+            <label for="f-detail">Detalle / Experiencia</label>
+            <input id="f-detail" class="input" type="text" placeholder="Ej: Escapada a Tandil · Finde Largo" />
+          </div>
+          <div class="field form-full">
+            <label for="f-message">Mensaje personalizado</label>
+            <textarea id="f-message" class="textarea" placeholder="Ej: ¡Que disfrutes un viaje inolvidable!"></textarea>
+          </div>
+          <div class="field">
+            <label for="f-issued">Fecha de emisión</label>
+            <input id="f-issued" class="input" type="date" />
+          </div>
+          <div class="field">
+            <label for="f-valid">Válida hasta</label>
+            <input id="f-valid" class="input" type="date" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" id="modal-cancel" class="btn btn-light">Cancelar</button>
+          <button type="submit" id="modal-save" class="btn btn-primary">Generar Gift Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    const API_URL =
+      'https://script.google.com/macros/s/AKfycbxGrFKp0LdJ1m6v_DRFE4hhQ_740FSPI9yBqx4dzekOqHVNM95AgPan3eCraWnZsm6x/exec';
+
+    let adminPass = sessionStorage.getItem('fdba_admin_pass') || '';
+    let allCards = [];
+    let currentQuota = { used: 0, max: 30, remaining: 30 };
+    let currentFilter = 'all';
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+    }
+
+    // Conversiones DD/MM/YYYY <-> YYYY-MM-DD para <input type="date">
+    function ddmmyyyyToIso(str) {
+      const m = String(str || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (!m) return '';
+      return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    }
+    function isoToDdmmyyyy(str) {
+      const m = String(str || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      return `${m[3]}/${m[2]}/${m[1]}`;
+    }
+    function todayIso(offsetYears = 0) {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() + offsetYears);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    async function apiCall(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, password: adminPass }),
+        redirect: 'follow',
+      });
+      return res.json();
+    }
+
+    async function loadDashboard() {
+      try {
+        const json = await apiCall({ action: 'list' });
+        if (!json.ok) {
+          if (json.error === 'NO_AUTORIZADO') {
+            logout('Contraseña incorrecta. Ingresá nuevamente.');
+          } else {
+            showToast(json.message || 'No se pudo cargar la lista.');
+          }
+          return false;
+        }
+        allCards = json.cards || [];
+        currentQuota = json.quota || currentQuota;
+        renderStats();
+        renderCards();
+        $('login-view').hidden = true;
+        $('app-view').hidden = false;
+        return true;
+      } catch (err) {
+        showToast('Error de conexión con el servidor.');
+        return false;
+      }
+    }
+
+    function logout(errMsg = '') {
+      adminPass = '';
+      sessionStorage.removeItem('fdba_admin_pass');
+      $('app-view').hidden = true;
+      $('login-view').hidden = false;
+      $('login-pass').value = '';
+      if (errMsg) {
+        $('login-error').textContent = errMsg;
+        $('login-error').hidden = false;
+      } else {
+        $('login-error').hidden = true;
+      }
+    }
+
+    function renderStats() {
+      const used = currentQuota.used || 0;
+      const max = currentQuota.max || 30;
+      const rem = currentQuota.remaining ?? Math.max(0, max - used);
+      const pct = Math.min(100, Math.round((used / max) * 100));
+      const activeCount = allCards.filter((c) => c.active).length;
+      const inactiveCount = allCards.length - activeCount;
+
+      $('stat-quota').innerHTML = `${used} <span>/ ${max}</span>`;
+      $('quota-bar').style.width = `${pct}%`;
+      $('stat-remaining').textContent = rem;
+      $('stat-remaining').style.color = rem === 0 ? 'var(--danger)' : 'var(--green)';
+      $('stat-active-ratio').innerHTML = `${activeCount} <span>/ ${inactiveCount}</span>`;
+
+      $('btn-new').disabled = rem <= 0;
+      $('quota-banner').hidden = rem > 0;
+    }
+
+    function buildWhatsAppUrl(card) {
+      const parts = [
+        `¡Hola ${card.recipient}! 🎁`,
+        card.sender ? `Tenés una Gift Card de Flor de Buenos Aires enviada por *${card.sender}*:` : `Tenés una Gift Card de Flor de Buenos Aires:`,
+        card.amount ? `💰 *Valor:* ${card.amount}` : '',
+        card.detail ? `🗺 *Experiencia:* ${card.detail}` : '',
+        card.validThru ? `📅 *Válida hasta:* ${card.validThru}` : '',
+        ``,
+        `Abrí tu tarjeta interactiva acá:`,
+        card.clientLink,
+        ``,
+        `Código único: ${card.token}`,
+      ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''));
+      return `https://api.whatsapp.com/send?text=${encodeURIComponent(parts.join('\n'))}`;
+    }
+
+    function renderCards() {
+      const q = $('search-input').value.trim().toLowerCase();
+      const filtered = allCards.filter((c) => {
+        if (currentFilter === 'active' && !c.active) return false;
+        if (currentFilter === 'inactive' && c.active) return false;
+        if (!q) return true;
+        return [c.recipient, c.sender, c.amount, c.detail, c.token, c.message]
+          .some((f) => String(f || '').toLowerCase().includes(q));
+      });
+
+      const listEl = $('cards-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">${allCards.length ? 'No hay resultados para ese filtro o búsqueda.' : 'Todavía no emitiste ninguna Gift Card. Tocá <strong>+ Nueva Gift Card</strong> para crear la primera.'}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((c) => {
+        const modeLabel = c.mode === 'avion' ? '✈ Avión' : '🚌 Carretera';
+        const statusBadge = c.active
+          ? `<span class="badge badge-active">● Activa</span>`
+          : `<span class="badge badge-inactive">● Canjeada</span>`;
+        const toggleBtn = c.active
+          ? `<button type="button" class="btn btn-danger-soft btn-sm" data-act="toggle" data-token="${esc(c.token)}" data-next="false">Marcar Canjeada</button>`
+          : `<button type="button" class="btn btn-success-soft btn-sm" data-act="toggle" data-token="${esc(c.token)}" data-next="true">Reactivar</button>`;
+
+        return `
+          <article class="gc-item ${c.active ? '' : 'is-inactive'}">
+            <div class="gc-head">
+              ${statusBadge}
+              <span class="badge badge-mode">${modeLabel}</span>
+            </div>
+            <div>
+              <div class="gc-title">${esc(c.recipient)}</div>
+              <div class="gc-sub">${c.sender ? `De ${esc(c.sender)}` : 'Sin remitente'}</div>
+            </div>
+            <div class="gc-amount">${esc(c.amount || '—')}</div>
+            ${c.detail ? `<div class="gc-detail">${esc(c.detail)}</div>` : ''}
+            ${c.message ? `<div class="gc-msg">“${esc(c.message)}”</div>` : ''}
+            <div class="gc-meta">
+              <span class="token-code">${esc(c.token)}</span>
+              <span>Emit.: ${esc(c.issuedDate || '—')} · Vence: ${esc(c.validThru || '—')}</span>
+            </div>
+            ${!c.active && c.redeemedAt ? `<div class="gc-sub" style="color:var(--danger);font-weight:600;">Canjeada el ${esc(c.redeemedAt)}</div>` : ''}
+            <div class="gc-actions">
+              <button type="button" class="btn btn-dark btn-sm" data-act="copy" data-link="${esc(c.clientLink)}">Copiar link</button>
+              <a class="btn btn-wa btn-sm" href="${esc(buildWhatsAppUrl(c))}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a class="btn btn-light btn-sm" href="${esc(c.clientLink)}" target="_blank" rel="noopener noreferrer">Ver ↗</a>
+              <button type="button" class="btn btn-light btn-sm" data-act="edit" data-token="${esc(c.token)}">Editar</button>
+              ${toggleBtn}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // EVENTOS LOGIN
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('login-error').hidden = true;
+      $('login-btn').disabled = true;
+      $('login-btn').textContent = 'Verificando…';
+      adminPass = $('login-pass').value;
+      const ok = await loadDashboard();
+      if (ok) {
+        sessionStorage.setItem('fdba_admin_pass', adminPass);
+      } else {
+        $('login-btn').disabled = false;
+        $('login-btn').textContent = 'Ingresar al Panel';
+      }
+    });
+
+    $('btn-logout').addEventListener('click', () => logout());
+    $('btn-refresh').addEventListener('click', async () => {
+      showToast('Actualizando lista…');
+      await loadDashboard();
+    });
+
+    $('search-input').addEventListener('input', renderCards);
+    $('filter-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      $('filter-pills').querySelectorAll('.pill').forEach((p) => p.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      currentFilter = btn.dataset.filter;
+      renderCards();
+    });
+
+    // MODAL CREAR / EDITAR
+    function openModal(card = null) {
+      $('card-form').reset();
+      if (card) {
+        $('modal-title').textContent = `Editar · ${card.token}`;
+        $('modal-save').textContent = 'Guardar Cambios';
+        $('f-token').value = card.token;
+        $('f-recipient').value = card.recipient || '';
+        $('f-sender').value = card.sender || '';
+        $('f-amount').value = card.amount || '';
+        $('f-mode').value = card.mode === 'avion' ? 'avion' : 'carretera';
+        $('f-detail').value = card.detail || '';
+        $('f-message').value = card.message || '';
+        $('f-issued').value = ddmmyyyyToIso(card.issuedDate) || todayIso(0);
+        $('f-valid').value = ddmmyyyyToIso(card.validThru) || todayIso(1);
+      } else {
+        $('modal-title').textContent = 'Nueva Gift Card';
+        $('modal-save').textContent = 'Generar Gift Card';
+        $('f-token').value = '';
+        $('f-mode').value = 'carretera';
+        $('f-issued').value = todayIso(0);
+        $('f-valid').value = todayIso(1);
+      }
+      $('card-modal').hidden = false;
+      $('f-recipient').focus();
+    }
+
+    function closeModal() { $('card-modal').hidden = true; }
+
+    $('btn-new').addEventListener('click', () => openModal(null));
+    $('modal-close').addEventListener('click', closeModal);
+    $('modal-cancel').addEventListener('click', closeModal);
+    $('card-modal').addEventListener('click', (e) => {
+      if (e.target === $('card-modal')) closeModal();
+    });
+
+    $('card-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = $('modal-save');
+      saveBtn.disabled = true;
+      const editingToken = $('f-token').value.trim();
+
+      const data = {
+        recipient: $('f-recipient').value.trim(),
+        sender: $('f-sender').value.trim(),
+        amount: $('f-amount').value.trim(),
+        mode: $('f-mode').value,
+        detail: $('f-detail').value.trim(),
+        message: $('f-message').value.trim(),
+        issuedDate: isoToDdmmyyyy($('f-issued').value),
+        validThru: isoToDdmmyyyy($('f-valid').value),
+      };
+
+      try {
+        const json = editingToken
+          ? await apiCall({ action: 'update', token: editingToken, data })
+          : await apiCall({ action: 'create', data });
+
+        if (!json.ok) {
+          showToast(json.message || 'No se pudo guardar.');
+          saveBtn.disabled = false;
+          return;
+        }
+        closeModal();
+        showToast(editingToken ? 'Gift Card actualizada ✓' : '¡Gift Card creada y link listo! ✓');
+        await loadDashboard();
+      } catch {
+        showToast('Error al guardar en el servidor.');
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    // ACCIONES DE CADA TARJETA
+    $('cards-list').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+
+      if (act === 'copy') {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.link);
+          showToast('Link copiado al portapapeles ✓');
+        } catch {
+          prompt('Copiá este link:', btn.dataset.link);
+        }
+        return;
+      }
+
+      if (act === 'edit') {
+        const card = allCards.find((c) => c.token === btn.dataset.token);
+        if (card) openModal(card);
+        return;
+      }
+
+      if (act === 'toggle') {
+        const token = btn.dataset.token;
+        const nextActive = btn.dataset.next === 'true';
+        const msg = nextActive
+          ? `¿Reactivar la Gift Card ${token}?`
+          : `¿Marcar como CANJEADA la Gift Card ${token}?\n(El link dejará de mostrarla como activa.)`;
+        if (!confirm(msg)) return;
+        btn.disabled = true;
+        const json = await apiCall({ action: 'toggleActive', token, active: nextActive });
+        if (json.ok) {
+          showToast(nextActive ? 'Gift Card reactivada ✓' : 'Gift Card marcada como canjeada ✓');
+          await loadDashboard();
+        } else {
+          btn.disabled = false;
+          showToast(json.message || 'No se pudo actualizar el estado.');
+        }
+      }
+    });
+
+    // AUTO-LOGIN SI YA HABÍA SESIÓN ABIERTA
+    if (adminPass) {
+      loadDashboard();
+    }
+  </script>
+</body>
+</html>
