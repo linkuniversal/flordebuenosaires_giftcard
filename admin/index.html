@@ -92,6 +92,17 @@
       color: #334155;
       margin-bottom: 5px;
     }
+    .field-hint {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .phone-row {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 8px;
+    }
     .input, .select, .textarea {
       width: 100%;
       border: 1.5px solid #CBD5E1;
@@ -342,6 +353,19 @@
       font-size: 13.5px;
       color: var(--muted);
     }
+    .gc-phone {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #15803D;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      width: fit-content;
+    }
     .gc-amount {
       font-family: 'Barlow Semi Condensed', sans-serif;
       font-size: 28px;
@@ -364,6 +388,7 @@
     .gc-meta {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
       font-size: 12.5px;
@@ -379,6 +404,10 @@
       background: #F1F5F9;
       padding: 3px 8px;
       border-radius: 6px;
+    }
+    .token-missing {
+      color: #B45309;
+      background: #FEF3C7;
     }
     .gc-actions {
       display: flex;
@@ -411,7 +440,7 @@
       z-index: 50;
     }
     .modal {
-      width: min(100%, 560px);
+      width: min(100%, 580px);
       max-height: 92dvh;
       overflow-y: auto;
       background: #FFFFFF;
@@ -463,6 +492,7 @@
       .stats-grid { grid-template-columns: 1fr 1fr; }
       .stats-grid .stat-card:first-child { grid-column: 1 / -1; }
       .form-grid { grid-template-columns: 1fr; }
+      .phone-row { grid-template-columns: 1fr; }
       .cards-list { grid-template-columns: 1fr; }
       .brand-tag { display: none; }
     }
@@ -525,7 +555,7 @@
 
       <div class="toolbar">
         <div class="search-box">
-          <input id="search-input" class="input" type="search" placeholder="Buscar por nombre, monto, detalle o token…" />
+          <input id="search-input" class="input" type="search" placeholder="Buscar por nombre, teléfono, monto, detalle o token…" />
         </div>
         <div class="filter-pills" id="filter-pills">
           <button type="button" class="pill is-active" data-filter="all">Todas</button>
@@ -558,6 +588,35 @@
             <label for="f-sender">De (Remitente)</label>
             <input id="f-sender" class="input" type="text" placeholder="Ej: Luciana" />
           </div>
+
+          <div class="field form-full">
+            <label for="f-phone">WhatsApp / Teléfono (opcional)</label>
+            <div class="phone-row">
+              <select id="f-country" class="select" aria-label="Código de país">
+                <option value="549">🇦🇷 Argentina (+54 9)</option>
+                <option value="54">🇦🇷 Argentina (+54)</option>
+                <option value="598">🇺🇾 Uruguay (+598)</option>
+                <option value="595">🇵🇾 Paraguay (+595)</option>
+                <option value="55">🇧🇷 Brasil (+55)</option>
+                <option value="56">🇨🇱 Chile (+56)</option>
+                <option value="591">🇧🇴 Bolivia (+591)</option>
+                <option value="51">🇵🇪 Perú (+51)</option>
+                <option value="57">🇨🇴 Colombia (+57)</option>
+                <option value="52">🇲🇽 México (+52)</option>
+                <option value="34">🇪🇸 España (+34)</option>
+                <option value="1">🇺🇸 EE. UU. / CA (+1)</option>
+                <option value="39">🇮🇹 Italia (+39)</option>
+                <option value="33">🇫🇷 Francia (+33)</option>
+                <option value="49">🇩🇪 Alemania (+49)</option>
+                <option value="351">🇵🇹 Portugal (+351)</option>
+                <option value="44">🇬🇧 Reino Unido (+44)</option>
+                <option value="other">🌍 Otro país</option>
+              </select>
+              <input id="f-phone" class="input" type="tel" placeholder="Ej: 11 4418 7007" />
+            </div>
+            <small class="field-hint">Si lo cargás, el botón WhatsApp abre directo ese chat. Si lo dejás vacío, elegís el contacto al enviar.</small>
+          </div>
+
           <div class="field">
             <label for="f-amount">Monto / Valor *</label>
             <input id="f-amount" class="input" type="text" placeholder="Ej: $180.000 ARS" required />
@@ -599,6 +658,12 @@
   <script>
     const API_URL =
       'https://script.google.com/macros/s/AKfycbxGrFKp0LdJ1m6v_DRFE4hhQ_740FSPI9yBqx4dzekOqHVNM95AgPan3eCraWnZsm6x/exec';
+
+    const KNOWN_CODES = [
+      '598', '595', '591', '549', '351',
+      '54', '55', '56', '51', '57', '52', '34', '39', '33', '49', '44',
+      '1',
+    ];
 
     let adminPass = sessionStorage.getItem('fdba_admin_pass') || '';
     let allCards = [];
@@ -643,6 +708,45 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    // Teléfono: armar, desarmar para editar y limpiar para WhatsApp
+    function composeFullPhone(countryVal, localRaw) {
+      let digits = String(localRaw || '').replace(/\D/g, '');
+      if (!digits) return '';
+
+      if (countryVal === 'other') {
+        return `+${digits}`;
+      }
+
+      // Quitar 0 inicial local (ej: 011 -> 11)
+      if (digits.startsWith('0')) digits = digits.slice(1);
+
+      // Evitar duplicar código si pegaron el número completo
+      if (digits.startsWith(countryVal) && digits.length > countryVal.length + 6) {
+        digits = digits.slice(countryVal.length);
+      } else if (countryVal === '549' && digits.startsWith('54') && !digits.startsWith('549') && digits.length >= 12) {
+        digits = digits.slice(2);
+      }
+
+      if (countryVal === '549') return `+54 9 ${digits}`;
+      return `+${countryVal} ${digits}`;
+    }
+
+    function parsePhoneForForm(savedPhone) {
+      const digits = String(savedPhone || '').replace(/\D/g, '');
+      if (!digits) return { country: '549', local: '' };
+
+      for (const code of KNOWN_CODES) {
+        if (digits.startsWith(code) && digits.length > code.length + 4) {
+          return { country: code, local: digits.slice(code.length) };
+        }
+      }
+      return { country: 'other', local: savedPhone.trim() };
+    }
+
+    function phoneToWaDigits(savedPhone) {
+      return String(savedPhone || '').replace(/\D/g, '');
     }
 
     async function apiCall(payload) {
@@ -724,7 +828,12 @@
         ``,
         `Código único: ${card.token}`,
       ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''));
-      return `https://api.whatsapp.com/send?text=${encodeURIComponent(parts.join('\n'))}`;
+
+      const phoneDigits = phoneToWaDigits(card.phone);
+      const textParam = `text=${encodeURIComponent(parts.join('\n'))}`;
+      return phoneDigits
+        ? `https://api.whatsapp.com/send?phone=${phoneDigits}&${textParam}`
+        : `https://api.whatsapp.com/send?${textParam}`;
     }
 
     function renderCards() {
@@ -733,7 +842,7 @@
         if (currentFilter === 'active' && !c.active) return false;
         if (currentFilter === 'inactive' && c.active) return false;
         if (!q) return true;
-        return [c.recipient, c.sender, c.amount, c.detail, c.token, c.message]
+        return [c.recipient, c.sender, c.phone, c.amount, c.detail, c.token, c.message]
           .some((f) => String(f || '').toLowerCase().includes(q));
       });
 
@@ -748,9 +857,15 @@
         const statusBadge = c.active
           ? `<span class="badge badge-active">● Activa</span>`
           : `<span class="badge badge-inactive">● Canjeada</span>`;
+        const hasToken = Boolean(c.token);
+        const tokenBadge = hasToken
+          ? `<span class="token-code">${esc(c.token)}</span>`
+          : `<span class="token-code token-missing">Sin token</span>`;
         const toggleBtn = c.active
-          ? `<button type="button" class="btn btn-danger-soft btn-sm" data-act="toggle" data-token="${esc(c.token)}" data-next="false">Marcar Canjeada</button>`
-          : `<button type="button" class="btn btn-success-soft btn-sm" data-act="toggle" data-token="${esc(c.token)}" data-next="true">Reactivar</button>`;
+          ? `<button type="button" class="btn btn-danger-soft btn-sm" data-act="toggle" data-token="${esc(c.token)}" data-next="false" ${hasToken ? '' : 'disabled'}>Marcar Canjeada</button>`
+          : `<button type="button" class="btn btn-success-soft btn-sm" data-act="toggle" data-token="${esc(c.token)}" data-next="true" ${hasToken ? '' : 'disabled'}>Reactivar</button>`;
+        const waTitle = c.phone ? `Enviar directo a ${c.phone}` : 'Abrir WhatsApp y elegir contacto';
+        const waLabel = c.phone ? 'WhatsApp ↗' : 'WhatsApp';
 
         return `
           <article class="gc-item ${c.active ? '' : 'is-inactive'}">
@@ -762,19 +877,20 @@
               <div class="gc-title">${esc(c.recipient)}</div>
               <div class="gc-sub">${c.sender ? `De ${esc(c.sender)}` : 'Sin remitente'}</div>
             </div>
+            ${c.phone ? `<div class="gc-phone">📱 ${esc(c.phone)}</div>` : ''}
             <div class="gc-amount">${esc(c.amount || '—')}</div>
             ${c.detail ? `<div class="gc-detail">${esc(c.detail)}</div>` : ''}
             ${c.message ? `<div class="gc-msg">“${esc(c.message)}”</div>` : ''}
             <div class="gc-meta">
-              <span class="token-code">${esc(c.token)}</span>
+              ${tokenBadge}
               <span>Emit.: ${esc(c.issuedDate || '—')} · Vence: ${esc(c.validThru || '—')}</span>
             </div>
             ${!c.active && c.redeemedAt ? `<div class="gc-sub" style="color:var(--danger);font-weight:600;">Canjeada el ${esc(c.redeemedAt)}</div>` : ''}
             <div class="gc-actions">
-              <button type="button" class="btn btn-dark btn-sm" data-act="copy" data-link="${esc(c.clientLink)}">Copiar link</button>
-              <a class="btn btn-wa btn-sm" href="${esc(buildWhatsAppUrl(c))}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-              <a class="btn btn-light btn-sm" href="${esc(c.clientLink)}" target="_blank" rel="noopener noreferrer">Ver ↗</a>
-              <button type="button" class="btn btn-light btn-sm" data-act="edit" data-token="${esc(c.token)}">Editar</button>
+              <button type="button" class="btn btn-dark btn-sm" data-act="copy" data-link="${esc(c.clientLink)}" ${hasToken ? '' : 'disabled'}>Copiar link</button>
+              <a class="btn btn-wa btn-sm" href="${esc(buildWhatsAppUrl(c))}" target="_blank" rel="noopener noreferrer" title="${esc(waTitle)}">${waLabel}</a>
+              <a class="btn btn-light btn-sm" href="${esc(c.clientLink || '#')}" target="_blank" rel="noopener noreferrer" ${hasToken ? '' : 'style="pointer-events:none;opacity:0.45;"'}>Ver ↗</a>
+              <button type="button" class="btn btn-light btn-sm" data-act="edit" data-token="${esc(c.token)}" ${hasToken ? '' : 'disabled'}>Editar</button>
               ${toggleBtn}
             </div>
           </article>
@@ -814,6 +930,17 @@
       renderCards();
     });
 
+    // Placeholder dinámico según país
+    $('f-country').addEventListener('change', () => {
+      const val = $('f-country').value;
+      if (val === '549' || val === '54') $('f-phone').placeholder = 'Ej: 11 4418 7007';
+      else if (val === '34') $('f-phone').placeholder = 'Ej: 612 345 678';
+      else if (val === '598') $('f-phone').placeholder = 'Ej: 99 123 456';
+      else if (val === '595') $('f-phone').placeholder = 'Ej: 981 123 456';
+      else if (val === 'other') $('f-phone').placeholder = 'Ej: 81 90 1234 5678';
+      else $('f-phone').placeholder = 'Número sin código de país';
+    });
+
     // MODAL CREAR / EDITAR
     function openModal(card = null) {
       $('card-form').reset();
@@ -823,6 +950,9 @@
         $('f-token').value = card.token;
         $('f-recipient').value = card.recipient || '';
         $('f-sender').value = card.sender || '';
+        const parsedPhone = parsePhoneForForm(card.phone || '');
+        $('f-country').value = parsedPhone.country;
+        $('f-phone').value = parsedPhone.local;
         $('f-amount').value = card.amount || '';
         $('f-mode').value = card.mode === 'avion' ? 'avion' : 'carretera';
         $('f-detail').value = card.detail || '';
@@ -833,10 +963,13 @@
         $('modal-title').textContent = 'Nueva Gift Card';
         $('modal-save').textContent = 'Generar Gift Card';
         $('f-token').value = '';
+        $('f-country').value = '549';
+        $('f-phone').value = '';
         $('f-mode').value = 'carretera';
         $('f-issued').value = todayIso(0);
         $('f-valid').value = todayIso(1);
       }
+      $('f-country').dispatchEvent(new Event('change'));
       $('card-modal').hidden = false;
       $('f-recipient').focus();
     }
@@ -859,6 +992,7 @@
       const data = {
         recipient: $('f-recipient').value.trim(),
         sender: $('f-sender').value.trim(),
+        phone: composeFullPhone($('f-country').value, $('f-phone').value),
         amount: $('f-amount').value.trim(),
         mode: $('f-mode').value,
         detail: $('f-detail').value.trim(),
@@ -890,7 +1024,7 @@
     // ACCIONES DE CADA TARJETA
     $('cards-list').addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-act]');
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
       const act = btn.dataset.act;
 
       if (act === 'copy') {
