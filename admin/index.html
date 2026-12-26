@@ -120,6 +120,7 @@
       box-shadow: 0 0 0 3px rgba(226, 16, 63, 0.14);
     }
     .textarea { min-height: 88px; resize: vertical; }
+    .textarea-wa { min-height: 190px; font-size: 14px; line-height: 1.5; }
     .login-error {
       background: var(--danger-bg);
       color: var(--danger);
@@ -157,6 +158,8 @@
     .btn-light:hover:not(:disabled) { background: #E2E8F0; }
     .btn-wa { background: var(--wa); color: #FFF; }
     .btn-wa:hover:not(:disabled) { background: #15803D; }
+    .btn-wa-soft { background: #F0FDF4; color: var(--green); border: 1px solid #BBF7D0; }
+    .btn-wa-soft:hover:not(:disabled) { background: #DCFCE7; }
     .btn-danger-soft { background: var(--danger-bg); color: var(--danger); }
     .btn-success-soft { background: var(--green-bg); color: var(--green); }
     .btn-full { width: 100%; }
@@ -468,9 +471,52 @@
     .modal-foot {
       display: flex;
       justify-content: flex-end;
+      align-items: center;
       gap: 8px;
       margin-top: 16px;
+      flex-wrap: wrap;
     }
+    .modal-foot-split {
+      justify-content: space-between;
+    }
+
+    /* WA TEMPLATE CHIPS & PREVIEW */
+    .var-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .var-chip {
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .var-chip:hover {
+      background: #FFF0F4;
+      border-color: var(--red);
+      color: var(--red);
+    }
+    .wa-preview-box {
+      background: #E7F8EC;
+      border: 1px solid #BBF7D0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: #14532D;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.48;
+      margin-top: 6px;
+    }
+    .wa-preview-box strong { color: #052E16; }
 
     /* TOAST */
     .toast {
@@ -526,6 +572,7 @@
         </div>
         <div class="topbar-actions">
           <button id="btn-new" class="btn btn-primary" type="button">+ Nueva Gift Card</button>
+          <button id="btn-wa-tpl" class="btn btn-wa-soft btn-sm" type="button">✉ Mensaje WA</button>
           <button id="btn-refresh" class="btn btn-light btn-sm" type="button">↻ Actualizar</button>
           <button id="btn-logout" class="btn btn-light btn-sm" type="button">Salir</button>
         </div>
@@ -570,7 +617,7 @@
     </main>
   </div>
 
-  <!-- MODAL CREAR / EDITAR -->
+  <!-- MODAL CREAR / EDITAR GIFT CARD -->
   <div id="card-modal" class="modal-backdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal-head">
@@ -653,11 +700,64 @@
     </div>
   </div>
 
+  <!-- MODAL PLANTILLA DE WHATSAPP -->
+  <div id="wa-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wa-modal-title">
+      <div class="modal-head">
+        <h2 id="wa-modal-title">Mensaje predeterminado de WhatsApp</h2>
+        <button id="wa-modal-close" class="btn btn-light btn-sm" type="button">✕</button>
+      </div>
+      <form id="wa-tpl-form">
+        <div class="field">
+          <label>Tocá una etiqueta para insertarla donde está el cursor:</label>
+          <div class="var-chips" id="wa-var-chips">
+            <button type="button" class="var-chip" data-var="{nombre}">{nombre}</button>
+            <button type="button" class="var-chip" data-var="{remitente}">{remitente}</button>
+            <button type="button" class="var-chip" data-var="{monto}">{monto}</button>
+            <button type="button" class="var-chip" data-var="{detalle}">{detalle}</button>
+            <button type="button" class="var-chip" data-var="{mensaje}">{mensaje}</button>
+            <button type="button" class="var-chip" data-var="{emision}">{emision}</button>
+            <button type="button" class="var-chip" data-var="{vencimiento}">{vencimiento}</button>
+            <button type="button" class="var-chip" data-var="{link}">{link}</button>
+            <button type="button" class="var-chip" data-var="{codigo}">{codigo}</button>
+          </div>
+          <label for="wa-template-input">Texto del mensaje</label>
+          <textarea id="wa-template-input" class="textarea textarea-wa" required></textarea>
+          <small class="field-hint">Usá *asteriscos* para escribir en <strong>negrita</strong> en WhatsApp. Se guarda en la nube para PC y celular.</small>
+        </div>
+        <div class="field">
+          <label>Vista previa en vivo</label>
+          <div id="wa-preview" class="wa-preview-box"></div>
+        </div>
+        <div class="modal-foot modal-foot-split">
+          <button type="button" id="wa-tpl-reset" class="btn btn-light btn-sm">Restaurar original</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="wa-modal-cancel" class="btn btn-light">Cancelar</button>
+            <button type="submit" id="wa-tpl-save" class="btn btn-wa">Guardar plantilla</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast" hidden></div>
 
   <script>
     const API_URL =
       'https://script.google.com/macros/s/AKfycbxGrFKp0LdJ1m6v_DRFE4hhQ_740FSPI9yBqx4dzekOqHVNM95AgPan3eCraWnZsm6x/exec';
+
+    const DEFAULT_WA_TEMPLATE = [
+      '¡Hola {nombre}! 🎁',
+      'Tenés una Gift Card de Flor de Buenos Aires enviada por *{remitente}*:',
+      '💰 *Valor:* {monto}',
+      '🗺 *Experiencia:* {detalle}',
+      '📅 *Válida hasta:* {vencimiento}',
+      '',
+      'Abrí tu tarjeta interactiva acá:',
+      '{link}',
+      '',
+      'Código único: {codigo}',
+    ].join('\n');
 
     const KNOWN_CODES = [
       '598', '595', '591', '549', '351',
@@ -669,6 +769,7 @@
     let allCards = [];
     let currentQuota = { used: 0, max: 30, remaining: 30 };
     let currentFilter = 'all';
+    let waTemplate = DEFAULT_WA_TEMPLATE;
 
     const $ = (id) => document.getElementById(id);
 
@@ -690,7 +791,6 @@
       toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
     }
 
-    // Conversiones DD/MM/YYYY <-> YYYY-MM-DD para <input type="date">
     function ddmmyyyyToIso(str) {
       const m = String(str || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
       if (!m) return '';
@@ -710,19 +810,13 @@
       return `${y}-${m}-${day}`;
     }
 
-    // Teléfono: armar, desarmar para editar y limpiar para WhatsApp
     function composeFullPhone(countryVal, localRaw) {
       let digits = String(localRaw || '').replace(/\D/g, '');
       if (!digits) return '';
 
-      if (countryVal === 'other') {
-        return `+${digits}`;
-      }
-
-      // Quitar 0 inicial local (ej: 011 -> 11)
+      if (countryVal === 'other') return `+${digits}`;
       if (digits.startsWith('0')) digits = digits.slice(1);
 
-      // Evitar duplicar código si pegaron el número completo
       if (digits.startsWith(countryVal) && digits.length > countryVal.length + 6) {
         digits = digits.slice(countryVal.length);
       } else if (countryVal === '549' && digits.startsWith('54') && !digits.startsWith('549') && digits.length >= 12) {
@@ -749,6 +843,72 @@
       return String(savedPhone || '').replace(/\D/g, '');
     }
 
+    function formatWaMessage(template, card) {
+      const values = {
+        nombre: card.recipient || '',
+        remitente: card.sender || '',
+        monto: card.amount || '',
+        detalle: card.detail || '',
+        mensaje: card.message || '',
+        emision: card.issuedDate || '',
+        vencimiento: card.validThru || '',
+        link: card.clientLink || '',
+        codigo: card.token || '',
+      };
+
+      const rawLines = String(template || DEFAULT_WA_TEMPLATE).split(/\r?\n/);
+      const out = [];
+      for (const line of rawLines) {
+        let missingOptional = false;
+
+        if (/\{remitente\}/i.test(line) && !values.remitente) {
+          if (/enviada por\s*\*?\{remitente\}\*?/i.test(line)) {
+            out.push(line.replace(/\s*enviada por\s*\*?\{remitente\}\*?/i, ''));
+            continue;
+          }
+          continue;
+        }
+
+        const replaced = line.replace(/\{(nombre|remitente|monto|detalle|mensaje|emision|vencimiento|link|codigo)\}/gi, (_, key) => {
+          const k = key.toLowerCase();
+          const val = values[k];
+          if (!val && k !== 'nombre' && k !== 'link' && k !== 'codigo') {
+            missingOptional = true;
+            return '';
+          }
+          return val;
+        });
+
+        if (missingOptional) continue;
+        out.push(replaced);
+      }
+
+      return out
+        .filter((line, idx, arr) => !(line.trim() === '' && (idx === 0 || arr[idx - 1].trim() === '')))
+        .join('\n')
+        .trim();
+    }
+
+    function getPreviewSampleCard() {
+      return allCards.find((c) => c.token) || allCards[0] || {
+        recipient: 'Alfonso Tercero',
+        sender: 'Elena',
+        amount: '$190.000 ARS',
+        detail: 'Escapada a Tandil · Finde Largo',
+        message: '¡Que disfrutes de las sierras y los sabores serranos!',
+        issuedDate: '23/12/2026',
+        validThru: '23/12/2027',
+        clientLink: 'https://flordebuenosaires.com.ar/giftcard/?token=FDBA-26-DEMO-2026',
+        token: 'FDBA-26-DEMO-2026',
+      };
+    }
+
+    function renderWaPreview() {
+      const sample = getPreviewSampleCard();
+      const rawMsg = formatWaMessage($('wa-template-input').value, sample);
+      $('wa-preview').innerHTML = esc(rawMsg).replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
+    }
+
     async function apiCall(payload) {
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -772,6 +932,7 @@
         }
         allCards = json.cards || [];
         currentQuota = json.quota || currentQuota;
+        waTemplate = (json.waTemplate && json.waTemplate.trim()) ? json.waTemplate : DEFAULT_WA_TEMPLATE;
         renderStats();
         renderCards();
         $('login-view').hidden = true;
@@ -816,21 +977,9 @@
     }
 
     function buildWhatsAppUrl(card) {
-      const parts = [
-        `¡Hola ${card.recipient}! 🎁`,
-        card.sender ? `Tenés una Gift Card de Flor de Buenos Aires enviada por *${card.sender}*:` : `Tenés una Gift Card de Flor de Buenos Aires:`,
-        card.amount ? `💰 *Valor:* ${card.amount}` : '',
-        card.detail ? `🗺 *Experiencia:* ${card.detail}` : '',
-        card.validThru ? `📅 *Válida hasta:* ${card.validThru}` : '',
-        ``,
-        `Abrí tu tarjeta interactiva acá:`,
-        card.clientLink,
-        ``,
-        `Código único: ${card.token}`,
-      ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''));
-
+      const messageText = formatWaMessage(waTemplate, card);
       const phoneDigits = phoneToWaDigits(card.phone);
-      const textParam = `text=${encodeURIComponent(parts.join('\n'))}`;
+      const textParam = `text=${encodeURIComponent(messageText)}`;
       return phoneDigits
         ? `https://api.whatsapp.com/send?phone=${phoneDigits}&${textParam}`
         : `https://api.whatsapp.com/send?${textParam}`;
@@ -941,7 +1090,64 @@
       else $('f-phone').placeholder = 'Número sin código de país';
     });
 
-    // MODAL CREAR / EDITAR
+    // MODAL PLANTILLA WHATSAPP
+    function openWaModal() {
+      $('wa-template-input').value = waTemplate || DEFAULT_WA_TEMPLATE;
+      renderWaPreview();
+      $('wa-modal').hidden = false;
+      $('wa-template-input').focus();
+    }
+    function closeWaModal() { $('wa-modal').hidden = true; }
+
+    $('btn-wa-tpl').addEventListener('click', openWaModal);
+    $('wa-modal-close').addEventListener('click', closeWaModal);
+    $('wa-modal-cancel').addEventListener('click', closeWaModal);
+    $('wa-modal').addEventListener('click', (e) => {
+      if (e.target === $('wa-modal')) closeWaModal();
+    });
+    $('wa-template-input').addEventListener('input', renderWaPreview);
+
+    $('wa-var-chips').addEventListener('click', (e) => {
+      const chip = e.target.closest('.var-chip');
+      if (!chip) return;
+      const ta = $('wa-template-input');
+      const token = chip.dataset.var;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, start) + token + ta.value.slice(end);
+      ta.focus();
+      ta.setSelectionRange(start + token.length, start + token.length);
+      renderWaPreview();
+    });
+
+    $('wa-tpl-reset').addEventListener('click', () => {
+      $('wa-template-input').value = DEFAULT_WA_TEMPLATE;
+      renderWaPreview();
+    });
+
+    $('wa-tpl-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = $('wa-tpl-save');
+      saveBtn.disabled = true;
+      const nextTpl = $('wa-template-input').value.trim();
+      try {
+        const json = await apiCall({ action: 'saveWaTemplate', template: nextTpl });
+        if (!json.ok) {
+          showToast(json.message || 'No se pudo guardar la plantilla.');
+          return;
+        }
+        waTemplate = json.waTemplate || DEFAULT_WA_TEMPLATE;
+        renderCards();
+        closeWaModal();
+        showToast('Plantilla de WhatsApp guardada ✓');
+      } catch {
+        showToast('Error al guardar la plantilla.');
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    // MODAL CREAR / EDITAR GIFT CARD
     function openModal(card = null) {
       $('card-form').reset();
       if (card) {
@@ -1062,7 +1268,6 @@
       }
     });
 
-    // AUTO-LOGIN SI YA HABÍA SESIÓN ABIERTA
     if (adminPass) {
       loadDashboard();
     }
