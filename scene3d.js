@@ -571,9 +571,9 @@ function updateTargets() {
   const aspect = window.innerWidth / window.innerHeight;
   const isNarrow = aspect < 0.95;
 
-  let tPos = [0, 1.38, 0], tRot = [0, 0, 0];
+  let tPos = [0, 1.28, 0], tRot = [0, 0, 0];
   let bPos = [0, -1.04, 0], bRot = [0, Math.PI, 0];
-  let boxW = 4.15, boxH = 5.95;
+  let boxW = 3.95, boxH = 5.45;
   cachedFocusZ = 0;
 
   if (inspectTarget === 'top') {
@@ -581,8 +581,8 @@ function updateTargets() {
     tRot = [0, 0, 0];
     bPos = [0, -5.8, -2.6];
     bRot = [0.22, Math.PI, 0];
-    boxW = isNarrow ? 3.58 : 3.90;
-    boxH = isNarrow ? 2.55 : 2.85;
+    boxW = isNarrow ? 3.45 : 3.68;
+    boxH = isNarrow ? 2.40 : 2.65;
     cachedFocusZ = 0.78;
     inspectLabel.textContent = 'Frente';
     inspectBar.classList.add('is-visible');
@@ -593,8 +593,8 @@ function updateTargets() {
     tRot = [-0.22, 0, 0];
     bPos = [0, 0.0, 0.78];
     bRot = [0, Math.PI, 0];
-    boxW = isNarrow ? 3.58 : 3.90;
-    boxH = isNarrow ? 2.55 : 2.85;
+    boxW = isNarrow ? 3.45 : 3.68;
+    boxH = isNarrow ? 2.40 : 2.65;
     cachedFocusZ = 0.78;
     inspectLabel.textContent = 'Dorso y QR';
     inspectBar.classList.add('is-visible');
@@ -606,27 +606,27 @@ function updateTargets() {
     microHint.classList.remove('is-hidden');
 
     if (currentMode === 'front') {
-      tPos = [0, isNarrow ? 1.34 : 1.38, 0];
+      tPos = [0, isNarrow ? 1.24 : 1.28, 0];
       tRot = [0, 0, 0];
       bPos = [0, -1.04, 0];
       bRot = [0, Math.PI, 0];
-      boxW = isNarrow ? 4.78 : 4.25;
-      boxH = isNarrow ? 6.58 : 6.05;
+      boxW = isNarrow ? 4.10 : 3.95;
+      boxH = isNarrow ? 5.80 : 5.45;
     } else {
       if (isNarrow) {
-        tPos = [-0.12, 1.34, 0.34];
+        tPos = [-0.10, 1.26, 0.34];
         tRot = [-0.13, 0.32, 0.16];
-        bPos = [0.14, -1.14, -0.30];
+        bPos = [0.12, -1.08, -0.30];
         bRot = [0.12, Math.PI - 0.30, -0.14];
-        boxW = 4.90;
-        boxH = 6.55;
+        boxW = 4.45;
+        boxH = 6.00;
       } else {
         tPos = [-1.42, 0.22, 0.34];
         tRot = [-0.15, 0.38, 0.20];
         bPos = [1.46, -0.22, -0.32];
         bRot = [0.13, Math.PI - 0.34, -0.14];
-        boxW = 7.15;
-        boxH = 4.05;
+        boxW = 6.70;
+        boxH = 3.70;
       }
     }
   }
@@ -634,7 +634,7 @@ function updateTargets() {
   const vFov = THREE.MathUtils.degToRad(camera.fov);
   const distV = (boxH / 2) / Math.tan(vFov / 2);
   const distH = (boxW / 2) / (Math.tan(vFov / 2) * aspect);
-  const extraPad = inspectTarget ? 0.22 : (isNarrow ? 1.04 : 0.88);
+  const extraPad = inspectTarget ? 0.14 : (isNarrow ? 0.62 : 0.52);
   cachedBaseDist = Math.max(distV, distH) + extraPad;
 
   const K = 178, C = 22.0;
