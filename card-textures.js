@@ -1,4 +1,4 @@
-// card-textures.js — Diseño Editorial Awwwards Flor de Buenos Aires
+// card-textures.js — Diseño Editorial Flor de Buenos Aires (Legibilidad mejorada)
 // Paleta exacta de marca: #E2103F y #706F6F + Blanco Puro #FFFFFF
 
 import * as THREE from 'three';
@@ -73,9 +73,6 @@ function createGoldChipGradient(ctx, x1, y1, x2, y2) {
   return g;
 }
 
-/* ==========================================================================
-   PALETAS EXACTAS DE LA MARCA: #E2103F y #706F6F
-   ========================================================================== */
 export const PALETTES = [
   {
     id: 'carretera',
@@ -90,7 +87,7 @@ export const PALETTES = [
     baseDark: '#B30B31',
     accent: '#706F6F',
     ink: '#FFFFFF',
-    subInk: '#FFE4EC',
+    subInk: '#FFE9EF',
     detailInk: '#FFFFFF',
     rimEdge: '#EAECEF',
     sealA: '#EF4375',
@@ -113,8 +110,8 @@ export const PALETTES = [
     baseDark: '#4D4C4C',
     accent: '#E2103F',
     ink: '#FFFFFF',
-    subInk: '#EAEAEA',
-    detailInk: '#FFD4DF',
+    subInk: '#F1F1F1',
+    detailInk: '#FFE0E8',
     rimEdge: '#E2103F',
     sealA: '#8D8C8C',
     sealB: '#706F6F',
@@ -125,11 +122,6 @@ export const PALETTES = [
   },
 ];
 
-/* ==========================================================================
-   NORMALIZACIÓN LIMPIA DE ./logo-14.webp (CERO EROSIÓN DE TRAZOS)
-   Eleva únicamente el fondo gris claro (~240-248) a blanco puro #FFFFFF,
-   preservando el 100% de la nitidez y color de las letras cursivas y la flor.
-   ========================================================================== */
 export function loadBrandLogo() {
   return new Promise((resolve) => {
     const img = new Image();
@@ -149,7 +141,6 @@ export function loadBrandLogo() {
         const imgData = ctx.getImageData(0, 0, w, h);
         const d = imgData.data;
 
-        // Medir el tono exacto del fondo en las 4 esquinas
         const sampleIdx = [
           0,
           (w - 1) * 4,
@@ -164,8 +155,6 @@ export function loadBrandLogo() {
         }
         bgR /= 4; bgG /= 4; bgB /= 4;
 
-        // Curva suave de niveles: lleva el fondo gris claro a 255 exacto
-        // y mantiene todos los trazos finos sólidos y contrastados
         for (let i = 0; i < d.length; i += 4) {
           const r = d[i], g = d[i + 1], b = d[i + 2];
           const dr = r - bgR;
@@ -176,11 +165,9 @@ export function loadBrandLogo() {
           if (dist < 14) {
             d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
           } else {
-            // Normalizar brillo hacia punto blanco sin borrar píxeles
             const nr = Math.min(255, Math.round((r / bgR) * 255));
             const ng = Math.min(255, Math.round((g / bgG) * 255));
             const nb = Math.min(255, Math.round((b / bgB) * 255));
-            // Reforzar suavemente el contraste de las letras cursivas grises/magenta
             d[i] = nr < 210 ? Math.max(0, Math.round(nr * 0.90)) : nr;
             d[i + 1] = ng < 210 ? Math.max(0, Math.round(ng * 0.90)) : ng;
             d[i + 2] = nb < 210 ? Math.max(0, Math.round(nb * 0.90)) : nb;
@@ -201,13 +188,13 @@ export function loadBrandLogo() {
 function drawOriginalLogo(ctx, logoCanvas, x, y, maxW, maxH, align = 'left') {
   if (!logoCanvas) {
     ctx.fillStyle = '#706F6F';
-    ctx.font = '800 58px "Barlow Semi Condensed", sans-serif';
+    ctx.font = '800 62px "Barlow Semi Condensed", sans-serif';
     ctx.fillText('FLOR DE ', x, y + maxH * 0.52);
     const w1 = ctx.measureText('FLOR DE ').width;
     ctx.fillStyle = '#E2103F';
     ctx.fillText('BUENOS AIRES', x + w1, y + maxH * 0.52);
     ctx.fillStyle = '#706F6F';
-    ctx.font = '700 22px Inter, sans-serif';
+    ctx.font = '700 24px Inter, sans-serif';
     ctx.fillText('PASEOS · ESCAPADAS · VIAJES', x, y + maxH * 0.78);
     return;
   }
@@ -233,7 +220,6 @@ function drawTravelBackdropPattern(ctx, w, h, topBandH) {
   ctx.rect(0, topBandH, w, h - topBandH);
   ctx.clip();
 
-  // Arcos minimalistas de ruta ultra-sutiles
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
   ctx.lineWidth = 2;
   const cx = w * 0.88;
@@ -244,7 +230,6 @@ function drawTravelBackdropPattern(ctx, w, h, topBandH) {
     ctx.stroke();
   }
 
-  // Trayectoria punteada limpia
   ctx.setLineDash([12, 12]);
   ctx.lineWidth = 3;
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
@@ -254,7 +239,6 @@ function drawTravelBackdropPattern(ctx, w, h, topBandH) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Puntos origen / destino
   ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
   ctx.arc(w * 0.60, h * 0.88, 7, 0, Math.PI * 2);
@@ -288,7 +272,6 @@ function drawModeEmblem(ctx, mode, cx, cy, size) {
   ctx.lineJoin = 'round';
 
   if (mode === 'avion') {
-    // Avión vectorial limpio
     ctx.rotate(-0.35);
     ctx.beginPath();
     ctx.moveTo(size * 0.48, 0);
@@ -310,7 +293,6 @@ function drawModeEmblem(ctx, mode, cx, cy, size) {
     ctx.closePath();
     ctx.fill();
   } else {
-    // Micro minimalista editorial
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.roundRect(-size * 0.44, -size * 0.28, size * 0.88, size * 0.50, 10);
@@ -367,54 +349,47 @@ function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
 
 export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePerf = false, logoCanvas = null) {
   const W = 1800, H = 1134;
-  const texScale = isMobilePerf ? 0.90 : 1;
+  const texScale = isMobilePerf ? 0.92 : 1;
 
-  // === 1. FRENTE EDITORIAL DE LA TARJETA (Banda blanca limpia de ancho completo + cuerpo exacto de marca) ===
+  // === 1. FRENTE EDITORIAL DE LA TARJETA ===
   const fc = document.createElement('canvas');
   fc.width = Math.round(W * texScale);
   fc.height = Math.round(H * texScale);
   const fctx = fc.getContext('2d');
   fctx.scale(texScale, texScale);
 
-  const TOP_BAND_H = 316;
+  const TOP_BAND_H = 300;
 
-  // Cuerpo inferior con color EXACTO de marca (#E2103F o #706F6F)
   const bodyGrad = fctx.createLinearGradient(0, TOP_BAND_H, W, H);
   bodyGrad.addColorStop(0, palette.base);
   bodyGrad.addColorStop(1, palette.baseDark);
   fctx.fillStyle = bodyGrad;
   fctx.fillRect(0, TOP_BAND_H, W, H - TOP_BAND_H);
 
-  // Gráficos sutiles de ruta sobre el cuerpo
   drawTravelBackdropPattern(fctx, W, H, TOP_BAND_H);
 
-  // Banda superior arquitectónica BLANCO PURO (#FFFFFF) para que el logo respire grande, limpio y real
   fctx.fillStyle = '#FFFFFF';
   fctx.fillRect(0, 0, W, TOP_BAND_H);
 
-  // Filete de acento fino separando la banda blanca del cuerpo
   fctx.fillStyle = palette.accent;
   fctx.fillRect(0, TOP_BAND_H - 10, W, 10);
 
-  // LOGO ORIGINAL GRANDE, SOLO Y PROTAGONISTA (sin franjita ni recuadro parche!)
-  drawOriginalLogo(fctx, logoCanvas, 94, 44, 960, 224, 'left');
+  drawOriginalLogo(fctx, logoCanvas, 94, 36, 980, 224, 'left');
 
-  // Etiqueta minimalista de edición a la derecha sobre blanco
   fctx.textAlign = 'right';
-  fctx.fillStyle = '#706F6F';
-  fctx.font = '700 22px Inter, sans-serif';
-  fctx.fillText(palette.headerKicker, W - 96, 134);
-  fctx.fillStyle = palette.id === 'avion' ? '#E2103F' : '#E2103F';
-  fctx.font = '800 42px "Barlow Semi Condensed", sans-serif';
-  fctx.fillText(palette.headerMode, W - 96, 184);
+  fctx.fillStyle = '#555555';
+  fctx.font = '700 26px Inter, sans-serif';
+  fctx.fillText(palette.headerKicker, W - 96, 128);
+  fctx.fillStyle = '#E2103F';
+  fctx.font = '800 47px "Barlow Semi Condensed", sans-serif';
+  fctx.fillText(palette.headerMode, W - 96, 182);
 
-  // Micro línea decorativa derecha
   fctx.fillStyle = palette.base;
-  fctx.fillRect(W - 220, 204, 124, 5);
+  fctx.fillRect(W - 230, 202, 134, 5);
   fctx.textAlign = 'left';
 
-  // Chip metálico refinado
-  const cx = 104, cy = 382, cw = 158, ch = 114;
+  // Chip metálico
+  const cx = 104, cy = 362, cw = 158, ch = 114;
   fctx.fillStyle = createGoldChipGradient(fctx, cx, cy, cx + cw, cy + ch);
   fctx.beginPath();
   fctx.roundRect(cx, cy, cw, ch, 20);
@@ -427,199 +402,191 @@ export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePe
   fctx.lineTo(cx + cw - 10, cy + ch / 2);
   fctx.stroke();
 
-  // Badge estado token al lado del chip
+  // Badge estado token
   const pillX = cx + cw + 28;
-  fctx.fillStyle = cardData.isDemo ? 'rgba(255,255,255,0.16)' : 'rgba(22, 163, 74, 0.30)';
-  fctx.strokeStyle = cardData.isDemo ? 'rgba(255,255,255,0.68)' : '#86EFAC';
-  fctx.lineWidth = 2.2;
+  fctx.fillStyle = cardData.isDemo ? 'rgba(255,255,255,0.18)' : 'rgba(22, 163, 74, 0.34)';
+  fctx.strokeStyle = cardData.isDemo ? 'rgba(255,255,255,0.72)' : '#86EFAC';
+  fctx.lineWidth = 2.4;
   fctx.beginPath();
-  fctx.roundRect(pillX, cy + 32, cardData.isDemo ? 236 : 226, 50, 25);
+  fctx.roundRect(pillX, cy + 30, cardData.isDemo ? 278 : 268, 54, 27);
   fctx.fill();
   fctx.stroke();
   fctx.fillStyle = '#FFFFFF';
-  fctx.font = '800 22px "Barlow Semi Condensed", sans-serif';
-  fctx.fillText(cardData.isDemo ? '●  VISTA PREVIA DEMO' : '●  TOKEN VERIFICADO', pillX + 24, cy + 65);
+  fctx.font = '800 25px "Barlow Semi Condensed", sans-serif';
+  fctx.fillText(cardData.isDemo ? '●  VISTA PREVIA DEMO' : '●  TOKEN VERIFICADO', pillX + 24, cy + 66);
 
-  // Titular con contraste perfecto
+  // Titular con mayor tamaño y claridad
   fctx.fillStyle = palette.subInk;
-  fctx.font = '700 24px Inter, sans-serif';
-  fctx.fillText('TITULAR DE LA EXPERIENCIA', 104, 586);
+  fctx.font = '700 28px Inter, sans-serif';
+  fctx.fillText('TITULAR DE LA EXPERIENCIA', 104, 566);
 
   fctx.fillStyle = palette.ink;
-  drawFittedText(fctx, cardData.recipient || 'Viajero Invitado', 104, 668, 1140, '"Barlow Semi Condensed", sans-serif', 82, 48, '800');
+  drawFittedText(fctx, cardData.recipient || 'Viajero Invitado', 104, 658, 1210, '"Barlow Semi Condensed", sans-serif', 94, 54, '800');
 
   if (cardData.detail) {
     fctx.fillStyle = palette.detailInk;
-    drawFittedText(fctx, cardData.detail, 104, 728, 1140, 'Inter, sans-serif', 33, 22, '600');
+    drawFittedText(fctx, cardData.detail, 104, 722, 1210, 'Inter, sans-serif', 39, 26, '600');
   }
 
   // Valor destacado
   fctx.fillStyle = '#FFFFFF';
-  drawFittedText(fctx, cardData.amount || 'EXPERIENCIA', 102, 878, 1160, '"Barlow Semi Condensed", sans-serif', 120, 72, '800');
+  drawFittedText(fctx, cardData.amount || 'EXPERIENCIA', 102, 882, 1210, '"Barlow Semi Condensed", sans-serif', 136, 78, '800');
 
-  // Token y validez (máxima legibilidad)
+  // Token y validez (con fittedText para evitar choque con el medallón)
   const tokenTail = String(cardData.token || '').slice(-4);
-  fctx.fillStyle = 'rgba(255,255,255,0.92)';
-  fctx.font = '700 31px "JetBrains Mono", monospace';
-  fctx.fillText(`••${tokenTail}   |   EMITIDA ${cardData.issuedDate || '—'}   |   VENCE ${cardData.validThru || '—'}`, 104, 982);
+  const metaLine = `••${tokenTail}  |  EMITIDA ${cardData.issuedDate || '—'}  |  VENCE ${cardData.validThru || '—'}`;
+  fctx.fillStyle = 'rgba(255,255,255,0.96)';
+  drawFittedText(fctx, metaLine, 104, 996, 1280, '"JetBrains Mono", monospace', 36, 24, '700');
 
-  // Medallón limpio de modo (Carretera / Avión) + sigla BUE · ARG abajo a la derecha
-  drawModeEmblem(fctx, palette.id, W - 210, 818, 92);
+  // Medallón de modo
+  drawModeEmblem(fctx, palette.id, W - 208, 810, 92);
   fctx.textAlign = 'center';
-  fctx.fillStyle = 'rgba(255,255,255,0.88)';
-  fctx.font = '700 22px "JetBrains Mono", monospace';
-  fctx.fillText('BUE · ARG', W - 210, 956);
+  fctx.fillStyle = 'rgba(255,255,255,0.94)';
+  fctx.font = '700 26px "JetBrains Mono", monospace';
+  fctx.fillText('BUE · ARG', W - 208, 954);
   fctx.textAlign = 'left';
 
-  // Pie fino elegante
-  fctx.fillStyle = palette.id === 'avion' ? '#E2103F' : 'rgba(255,255,255,0.82)';
+  fctx.fillStyle = palette.id === 'avion' ? '#E2103F' : 'rgba(255,255,255,0.85)';
   fctx.fillRect(0, H - 16, W, 16);
 
-  // === 2. MAPA DE BARNIZ UV SELECTIVO ULTRA-LIMPIO ===
+  // === 2. MAPA DE BARNIZ UV SELECTIVO ===
   const rc = document.createElement('canvas');
   rc.width = isMobilePerf ? 512 : 900;
   rc.height = isMobilePerf ? 322 : 567;
   const rctx = rc.getContext('2d');
-  rctx.fillStyle = '#C8C8C8'; // Satinado suave mate (sin brillos lechosos)
+  rctx.fillStyle = '#C8C8C8';
   rctx.fillRect(0, 0, rc.width, rc.height);
   rctx.save();
   rctx.scale(rc.width / W, rc.height / H);
-  // Chip y medallón con leve brillo satinado
   rctx.fillStyle = '#505050';
   rctx.beginPath();
   rctx.roundRect(cx, cy, cw, ch, 20);
   rctx.fill();
   rctx.beginPath();
-  rctx.arc(W - 210, 818, 92, 0, Math.PI * 2);
+  rctx.arc(W - 208, 810, 92, 0, Math.PI * 2);
   rctx.fill();
   rctx.restore();
 
-  // === 3. DORSO EDITORIAL BLANCO PURO (MÁXIMA LECTURA Y CONTRASTE) ===
+  // === 3. DORSO EDITORIAL BLANCO PURO (MÁXIMA LECTURA) ===
   const bc = document.createElement('canvas');
   bc.width = Math.round(W * texScale);
   bc.height = Math.round(H * texScale);
   const bctx = bc.getContext('2d');
   bctx.scale(texScale, texScale);
 
-  // Fondo blanco puro ultra limpio
   bctx.fillStyle = '#FFFFFF';
   bctx.fillRect(0, 0, W, H);
 
-  // Franja lateral vertical de acento de marca
   bctx.fillStyle = palette.backHeader;
   bctx.fillRect(0, 0, 22, H);
 
-  // Logo original grande en cabecera blanca limpia (sin ningún parche!)
-  drawOriginalLogo(bctx, logoCanvas, 90, 56, 620, 146, 'left');
+  drawOriginalLogo(bctx, logoCanvas, 90, 50, 660, 152, 'left');
 
   // Badge sólido de Token a la derecha
-  const badgeW = 470, badgeH = 82, badgeX = W - 96 - badgeW, badgeY = 88;
+  const badgeW = 520, badgeH = 90, badgeX = W - 96 - badgeW, badgeY = 82;
   bctx.fillStyle = palette.backHeader;
   bctx.beginPath();
   bctx.roundRect(badgeX, badgeY, badgeW, badgeH, 16);
   bctx.fill();
   bctx.fillStyle = '#FFFFFF';
-  bctx.font = '700 32px "JetBrains Mono", monospace';
   bctx.textAlign = 'center';
-  bctx.fillText(cardData.token || 'FDBA-DEMO', badgeX + badgeW / 2, badgeY + 52);
+  drawFittedText(bctx, cardData.token || 'FDBA-DEMO', badgeX + badgeW / 2, badgeY + 58, badgeW - 36, '"JetBrains Mono", monospace', 36, 24, '700');
   bctx.textAlign = 'left';
 
-  // Separador limpio bicolor (#E2103F / #706F6F)
   bctx.fillStyle = palette.backHeader;
-  bctx.fillRect(90, 236, 980, 5);
+  bctx.fillRect(90, 232, 1020, 5);
   bctx.fillStyle = palette.backAccent;
-  bctx.fillRect(1070, 236, W - 96 - 1070, 5);
+  bctx.fillRect(1110, 232, W - 96 - 1110, 5);
 
-  // Bloque de destinatario / remitente
+  // Destinatario / remitente
   bctx.fillStyle = palette.backHeader;
-  bctx.font = '800 30px "Barlow Semi Condensed", sans-serif';
   const fromText = cardData.sender ? `  ·  DE ${String(cardData.sender).toUpperCase()}` : '';
   drawFittedText(
     bctx,
     `PARA ${String(cardData.recipient || 'VIAJERO').toUpperCase()}${fromText}`,
     94,
     316,
-    985,
+    1020,
     '"Barlow Semi Condensed", sans-serif',
-    32,
-    22,
+    38,
+    25,
     '800'
   );
 
   // Detalle de experiencia
   if (cardData.detail) {
     bctx.fillStyle = '#E2103F';
-    drawFittedText(bctx, cardData.detail, 94, 370, 985, 'Inter, sans-serif', 30, 22, '700');
+    drawFittedText(bctx, cardData.detail, 94, 374, 1020, 'Inter, sans-serif', 35, 24, '700');
   }
 
-  // Mensaje personalizado (negro suave #1E1E1E para lectura perfecta!)
-  bctx.fillStyle = '#1E1E1E';
-  bctx.font = '600 41px Inter, sans-serif';
+  // Mensaje personalizado
+  bctx.fillStyle = '#191919';
+  bctx.font = '600 46px Inter, sans-serif';
   drawWrappedText(
     bctx,
     cardData.message || DEFAULT_CARD_DATA.message,
     94,
-    cardData.detail ? 444 : 408,
-    975,
-    56,
+    cardData.detail ? 448 : 412,
+    1015,
+    60,
     3
   );
 
-  // Separador fino
-  const gridY = 678;
-  bctx.strokeStyle = '#E2E4E8';
+  // Separador
+  const gridY = 690;
+  bctx.strokeStyle = '#DCE0E5';
   bctx.lineWidth = 2.5;
   bctx.beginPath();
   bctx.moveTo(94, gridY - 46);
-  bctx.lineTo(1080, gridY - 46);
+  bctx.lineTo(1112, gridY - 46);
   bctx.stroke();
 
-  // Grilla de datos de alto contraste
+  // Grilla de datos (Valor / Emitida / Válida hasta)
   const specs = [
     ['VALOR', cardData.amount || '—'],
     ['EMITIDA', cardData.issuedDate || '—'],
     ['VÁLIDA HASTA', cardData.validThru || '—'],
   ];
   specs.forEach(([label, val], i) => {
-    const sx = 94 + i * 336;
-    bctx.fillStyle = '#706F6F';
-    bctx.font = '700 23px Inter, sans-serif';
+    const sx = 94 + i * 344;
+    bctx.fillStyle = '#5F5E5E';
+    bctx.font = '700 27px Inter, sans-serif';
     bctx.fillText(label, sx, gridY);
-    bctx.fillStyle = '#1A1A1A';
-    drawFittedText(bctx, val, sx, gridY + 52, 310, '"Barlow Semi Condensed", sans-serif', 44, 28, '800');
+    bctx.fillStyle = '#141414';
+    drawFittedText(bctx, val, sx, gridY + 56, 322, '"Barlow Semi Condensed", sans-serif', 50, 30, '800');
   });
 
   // Términos y contacto
-  bctx.fillStyle = '#4A4949';
-  bctx.font = '500 26px Inter, sans-serif';
+  bctx.fillStyle = '#3E3D3D';
+  bctx.font = '500 30px Inter, sans-serif';
   drawWrappedText(
     bctx,
     `${cardData.validityNote || 'Válida por 12 meses'}. ${cardData.terms || DEFAULT_CARD_DATA.terms}`,
     94,
-    828,
-    960,
-    39,
+    838,
+    1010,
+    42,
     3
   );
 
   // Pie de seguridad
   bctx.fillStyle = palette.backHeader;
-  bctx.font = '800 22px "Barlow Semi Condensed", sans-serif';
+  bctx.font = '800 25px "Barlow Semi Condensed", sans-serif';
   bctx.fillText(
     cardData.isDemo
       ? 'VISTA PREVIA DEMO  ·  TOKEN ÚNICO VERIFICABLE EN TIEMPO REAL'
       : 'TOKEN ÚNICO IRREPETIBLE  ·  VALIDACIÓN ONLINE ACTIVA',
     94,
-    H - 72
+    H - 64
   );
 
-  // === QR NÍTIDO EN ALTO CONTRASTE ===
-  const qrSize = 404, qrX = 1218, qrY = 324;
+  // === QR NÍTIDO ===
+  const qrSize = 396, qrX = 1260, qrY = 316;
   bctx.fillStyle = '#FFFFFF';
-  bctx.strokeStyle = '#E5E7EB';
+  bctx.strokeStyle = '#DCE0E5';
   bctx.lineWidth = 3;
   bctx.beginPath();
-  bctx.roundRect(qrX - 38, qrY - 38, qrSize + 76, qrSize + 158, 28);
+  bctx.roundRect(qrX - 38, qrY - 38, qrSize + 76, qrSize + 170, 28);
   bctx.fill();
   bctx.stroke();
 
@@ -640,13 +607,12 @@ export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePe
     }
   }
 
-  bctx.fillStyle = '#1A1A1A';
-  bctx.font = '800 25px "Barlow Semi Condensed", sans-serif';
+  bctx.fillStyle = '#141414';
+  bctx.font = '800 28px "Barlow Semi Condensed", sans-serif';
   bctx.textAlign = 'center';
-  bctx.fillText('ESCANEAR PARA VERIFICAR', qrX + qrSize / 2, qrY + qrSize + 52);
-  bctx.fillStyle = '#706F6F';
-  bctx.font = '700 22px "JetBrains Mono", monospace';
-  bctx.fillText(cardData.token || 'FDBA-DEMO', qrX + qrSize / 2, qrY + qrSize + 88);
+  bctx.fillText('ESCANEAR PARA VERIFICAR', qrX + qrSize / 2, qrY + qrSize + 56);
+  bctx.fillStyle = '#5F5E5E';
+  drawFittedText(bctx, cardData.token || 'FDBA-DEMO', qrX + qrSize / 2, qrY + qrSize + 96, qrSize + 40, '"JetBrains Mono", monospace', 26, 20, '700');
   bctx.textAlign = 'left';
 
   const aniso = isMobilePerf ? 4 : 8;
