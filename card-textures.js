@@ -523,7 +523,6 @@ export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePe
 
   const leftX = 96;
   const colW = 1064;
-  const colCenterX = leftX + colW / 2;
 
   bctx.fillStyle = '#FFFFFF';
   bctx.fillRect(0, 0, W, H);
@@ -531,35 +530,35 @@ export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePe
   bctx.fillStyle = palette.backHeader;
   bctx.fillRect(0, 0, 22, H);
 
-  drawOriginalLogo(bctx, logoCanvas, leftX, 52, 730, 166, 'left');
+  // Logo igual de grande que en el frente
+  drawOriginalLogo(bctx, logoCanvas, 94, 36, 940, 224, 'left');
 
   bctx.fillStyle = palette.backHeader;
-  bctx.fillRect(leftX, 250, colW, 6);
+  bctx.fillRect(leftX, 290, colW, 6);
   bctx.fillStyle = palette.backAccent;
-  bctx.fillRect(leftX + colW, 250, W - 96 - (leftX + colW), 6);
+  bctx.fillRect(leftX + colW, 290, W - 96 - (leftX + colW), 6);
 
-  // Llamado principal grande en lugar del mensaje largo
-  bctx.textAlign = 'center';
+  // Llamado principal grande alineado a la izquierda donde empieza VALOR
+  bctx.textAlign = 'left';
   bctx.fillStyle = palette.backHeader;
   drawFittedText(
     bctx,
     '¡CONTACTANOS!',
-    colCenterX,
-    456,
-    colW - 20,
+    leftX,
+    474,
+    colW,
     '"Barlow Semi Condensed", sans-serif',
     142,
     84,
     '800'
   );
-  bctx.textAlign = 'left';
 
   // Separador
   bctx.strokeStyle = '#DCE0E5';
   bctx.lineWidth = 3;
   bctx.beginPath();
-  bctx.moveTo(leftX, 524);
-  bctx.lineTo(leftX + colW, 524);
+  bctx.moveTo(leftX, 540);
+  bctx.lineTo(leftX + colW, 540);
   bctx.stroke();
 
   // Grilla agrandada: VALOR / EMITIDA / VÁLIDA HASTA
@@ -571,13 +570,13 @@ export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePe
   specs.forEach(([label, val, sx, maxW]) => {
     bctx.fillStyle = '#5F5E5E';
     bctx.font = '700 38px "Barlow Semi Condensed", sans-serif';
-    bctx.fillText(label, sx, 610);
+    bctx.fillText(label, sx, 622);
     bctx.fillStyle = '#141414';
-    drawFittedText(bctx, val, sx, 696, maxW, '"Barlow Semi Condensed", sans-serif', 68, 38, '800');
+    drawFittedText(bctx, val, sx, 706, maxW, '"Barlow Semi Condensed", sans-serif', 68, 38, '800');
   });
 
-  // Código único (una sola vez y bien grande) en el bloque inferior izquierdo
-  const codeBoxY = 796;
+  // Código único (una sola vez, grande y alineado a la izquierda) en el bloque inferior izquierdo
+  const codeBoxY = 804;
   const codeBoxH = 188;
   bctx.fillStyle = palette.backHeader;
   bctx.beginPath();
@@ -585,26 +584,25 @@ export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePe
   bctx.fill();
 
   bctx.fillStyle = '#FFFFFF';
-  bctx.textAlign = 'center';
+  bctx.textAlign = 'left';
   drawFittedText(
     bctx,
     cardData.token || 'FDBA-DEMO',
-    colCenterX,
-    codeBoxY + 126,
-    colW - 80,
+    leftX + 44,
+    codeBoxY + 134,
+    colW - 88,
     '"JetBrains Mono", monospace',
-    94,
+    112,
     44,
     '700'
   );
-  bctx.textAlign = 'left';
 
   // === QR NÍTIDO Y LIMPIO (SIN TEXTOS EXTRA) ===
   const qrBoxSize = 480;
   const qrPad = 36;
   const qrSize = qrBoxSize - qrPad * 2;
   const qrBoxX = W - 96 - qrBoxSize;
-  const qrBoxY = 430;
+  const qrBoxY = 444;
   const qrX = qrBoxX + qrPad;
   const qrY = qrBoxY + qrPad;
 
