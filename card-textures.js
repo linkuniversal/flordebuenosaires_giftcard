@@ -359,6 +359,9 @@ export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePe
   fctx.scale(texScale, texScale);
 
   const TOP_BAND_H = 300;
+  const medX = W - 208;
+  const medY = 780;
+  const medR = 92;
 
   const bodyGrad = fctx.createLinearGradient(0, TOP_BAND_H, W, H);
   bodyGrad.addColorStop(0, palette.base);
@@ -374,22 +377,28 @@ export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePe
   fctx.fillStyle = palette.accent;
   fctx.fillRect(0, TOP_BAND_H - 10, W, 10);
 
-  drawOriginalLogo(fctx, logoCanvas, 94, 36, 980, 224, 'left');
+  drawOriginalLogo(fctx, logoCanvas, 94, 36, 940, 224, 'left');
 
+  // Encabezado limpio y grande: solo "GIFT CARD OFICIAL"
   fctx.textAlign = 'right';
-  fctx.fillStyle = '#555555';
-  fctx.font = '700 26px Inter, sans-serif';
-  fctx.fillText(palette.headerKicker, W - 96, 128);
   fctx.fillStyle = '#E2103F';
-  fctx.font = '800 47px "Barlow Semi Condensed", sans-serif';
-  fctx.fillText(palette.headerMode, W - 96, 182);
-
+  drawFittedText(
+    fctx,
+    palette.headerKicker,
+    W - 96,
+    160,
+    620,
+    '"Barlow Semi Condensed", sans-serif',
+    72,
+    52,
+    '800'
+  );
   fctx.fillStyle = palette.base;
-  fctx.fillRect(W - 230, 202, 134, 5);
+  fctx.fillRect(W - 96 - 190, 186, 190, 7);
   fctx.textAlign = 'left';
 
-  // Chip metálico
-  const cx = 104, cy = 362, cw = 158, ch = 114;
+  // Chip metálico (sin badge al lado)
+  const cx = 104, cy = 368, cw = 158, ch = 114;
   fctx.fillStyle = createGoldChipGradient(fctx, cx, cy, cx + cw, cy + ch);
   fctx.beginPath();
   fctx.roundRect(cx, cy, cw, ch, 20);
@@ -402,49 +411,87 @@ export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePe
   fctx.lineTo(cx + cw - 10, cy + ch / 2);
   fctx.stroke();
 
-  // Badge estado token
-  const pillX = cx + cw + 28;
-  fctx.fillStyle = cardData.isDemo ? 'rgba(255,255,255,0.18)' : 'rgba(22, 163, 74, 0.34)';
-  fctx.strokeStyle = cardData.isDemo ? 'rgba(255,255,255,0.72)' : '#86EFAC';
-  fctx.lineWidth = 2.4;
-  fctx.beginPath();
-  fctx.roundRect(pillX, cy + 30, cardData.isDemo ? 278 : 268, 54, 27);
-  fctx.fill();
-  fctx.stroke();
-  fctx.fillStyle = '#FFFFFF';
-  fctx.font = '800 25px "Barlow Semi Condensed", sans-serif';
-  fctx.fillText(cardData.isDemo ? '●  VISTA PREVIA DEMO' : '●  TOKEN VERIFICADO', pillX + 24, cy + 66);
-
-  // Titular con mayor tamaño y claridad
-  fctx.fillStyle = palette.subInk;
-  fctx.font = '700 28px Inter, sans-serif';
-  fctx.fillText('TITULAR DE LA EXPERIENCIA', 104, 566);
-
+  // Nombre (mismo tamaño exacto: base 94 / min 54)
   fctx.fillStyle = palette.ink;
-  drawFittedText(fctx, cardData.recipient || 'Viajero Invitado', 104, 658, 1210, '"Barlow Semi Condensed", sans-serif', 94, 54, '800');
+  drawFittedText(
+    fctx,
+    cardData.recipient || 'Viajero Invitado',
+    104,
+    622,
+    1260,
+    '"Barlow Semi Condensed", sans-serif',
+    94,
+    54,
+    '800'
+  );
 
-  if (cardData.detail) {
-    fctx.fillStyle = palette.detailInk;
-    drawFittedText(fctx, cardData.detail, 104, 722, 1210, 'Inter, sans-serif', 39, 26, '600');
-  }
-
-  // Valor destacado
+  // Valor destacado (mismo tamaño exacto: base 136 / min 78)
   fctx.fillStyle = '#FFFFFF';
-  drawFittedText(fctx, cardData.amount || 'EXPERIENCIA', 102, 882, 1210, '"Barlow Semi Condensed", sans-serif', 136, 78, '800');
+  drawFittedText(
+    fctx,
+    cardData.amount || 'EXPERIENCIA',
+    102,
+    796,
+    1260,
+    '"Barlow Semi Condensed", sans-serif',
+    136,
+    78,
+    '800'
+  );
 
-  // Token y validez (con fittedText para evitar choque con el medallón)
-  const tokenTail = String(cardData.token || '').slice(-4);
-  const metaLine = `••${tokenTail}  |  EMITIDA ${cardData.issuedDate || '—'}  |  VENCE ${cardData.validThru || '—'}`;
-  fctx.fillStyle = 'rgba(255,255,255,0.96)';
-  drawFittedText(fctx, metaLine, 104, 996, 1280, '"JetBrains Mono", monospace', 36, 24, '700');
+  // Bloque inferior simétrico y grande: ••2026 | EMITIDA | VENCE
+  const tokenTail = `••${String(cardData.token || '').slice(-4)}`;
+  const metaTop = 888;
+  const metaBottom = 1012;
 
-  // Medallón de modo
-  drawModeEmblem(fctx, palette.id, W - 208, 810, 92);
-  fctx.textAlign = 'center';
-  fctx.fillStyle = 'rgba(255,255,255,0.94)';
-  fctx.font = '700 26px "JetBrains Mono", monospace';
-  fctx.fillText('BUE · ARG', W - 208, 954);
-  fctx.textAlign = 'left';
+  fctx.fillStyle = '#FFFFFF';
+  drawFittedText(
+    fctx,
+    tokenTail,
+    104,
+    982,
+    244,
+    '"Barlow Semi Condensed", sans-serif',
+    88,
+    56,
+    '800'
+  );
+
+  fctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+  fctx.fillRect(388, metaTop, 3, metaBottom - metaTop);
+  fctx.fillRect(848, metaTop, 3, metaBottom - metaTop);
+
+  fctx.fillStyle = palette.subInk;
+  fctx.font = '700 38px "Barlow Semi Condensed", sans-serif';
+  fctx.fillText('EMITIDA', 436, 924);
+  fctx.fillText('VENCE', 896, 924);
+
+  fctx.fillStyle = '#FFFFFF';
+  drawFittedText(
+    fctx,
+    cardData.issuedDate || '—',
+    436,
+    1004,
+    376,
+    '"Barlow Semi Condensed", sans-serif',
+    78,
+    48,
+    '800'
+  );
+  drawFittedText(
+    fctx,
+    cardData.validThru || '—',
+    896,
+    1004,
+    376,
+    '"Barlow Semi Condensed", sans-serif',
+    78,
+    48,
+    '800'
+  );
+
+  // Medallón de modo (sin "BUE · ARG")
+  drawModeEmblem(fctx, palette.id, medX, medY, medR);
 
   fctx.fillStyle = palette.id === 'avion' ? '#E2103F' : 'rgba(255,255,255,0.85)';
   fctx.fillRect(0, H - 16, W, 16);
@@ -463,16 +510,20 @@ export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePe
   rctx.roundRect(cx, cy, cw, ch, 20);
   rctx.fill();
   rctx.beginPath();
-  rctx.arc(W - 208, 810, 92, 0, Math.PI * 2);
+  rctx.arc(medX, medY, medR, 0, Math.PI * 2);
   rctx.fill();
   rctx.restore();
 
-  // === 3. DORSO EDITORIAL BLANCO PURO (MÁXIMA LECTURA) ===
+  // === 3. DORSO EDITORIAL BLANCO PURO (MÁXIMA LECTURA Y SIMETRÍA) ===
   const bc = document.createElement('canvas');
   bc.width = Math.round(W * texScale);
   bc.height = Math.round(H * texScale);
   const bctx = bc.getContext('2d');
   bctx.scale(texScale, texScale);
+
+  const leftX = 96;
+  const colW = 1064;
+  const colCenterX = leftX + colW / 2;
 
   bctx.fillStyle = '#FFFFFF';
   bctx.fillRect(0, 0, W, H);
@@ -480,113 +531,88 @@ export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePe
   bctx.fillStyle = palette.backHeader;
   bctx.fillRect(0, 0, 22, H);
 
-  drawOriginalLogo(bctx, logoCanvas, 90, 50, 660, 152, 'left');
-
-  // Badge sólido de Token a la derecha
-  const badgeW = 520, badgeH = 90, badgeX = W - 96 - badgeW, badgeY = 82;
-  bctx.fillStyle = palette.backHeader;
-  bctx.beginPath();
-  bctx.roundRect(badgeX, badgeY, badgeW, badgeH, 16);
-  bctx.fill();
-  bctx.fillStyle = '#FFFFFF';
-  bctx.textAlign = 'center';
-  drawFittedText(bctx, cardData.token || 'FDBA-DEMO', badgeX + badgeW / 2, badgeY + 58, badgeW - 36, '"JetBrains Mono", monospace', 36, 24, '700');
-  bctx.textAlign = 'left';
+  drawOriginalLogo(bctx, logoCanvas, leftX, 52, 730, 166, 'left');
 
   bctx.fillStyle = palette.backHeader;
-  bctx.fillRect(90, 232, 1020, 5);
+  bctx.fillRect(leftX, 250, colW, 6);
   bctx.fillStyle = palette.backAccent;
-  bctx.fillRect(1110, 232, W - 96 - 1110, 5);
+  bctx.fillRect(leftX + colW, 250, W - 96 - (leftX + colW), 6);
 
-  // Destinatario / remitente
+  // Llamado principal grande en lugar del mensaje largo
+  bctx.textAlign = 'center';
   bctx.fillStyle = palette.backHeader;
-  const fromText = cardData.sender ? `  ·  DE ${String(cardData.sender).toUpperCase()}` : '';
   drawFittedText(
     bctx,
-    `PARA ${String(cardData.recipient || 'VIAJERO').toUpperCase()}${fromText}`,
-    94,
-    316,
-    1020,
+    '¡CONTACTANOS!',
+    colCenterX,
+    456,
+    colW - 20,
     '"Barlow Semi Condensed", sans-serif',
-    38,
-    25,
+    142,
+    84,
     '800'
   );
-
-  // Detalle de experiencia
-  if (cardData.detail) {
-    bctx.fillStyle = '#E2103F';
-    drawFittedText(bctx, cardData.detail, 94, 374, 1020, 'Inter, sans-serif', 35, 24, '700');
-  }
-
-  // Mensaje personalizado
-  bctx.fillStyle = '#191919';
-  bctx.font = '600 46px Inter, sans-serif';
-  drawWrappedText(
-    bctx,
-    cardData.message || DEFAULT_CARD_DATA.message,
-    94,
-    cardData.detail ? 448 : 412,
-    1015,
-    60,
-    3
-  );
+  bctx.textAlign = 'left';
 
   // Separador
-  const gridY = 690;
   bctx.strokeStyle = '#DCE0E5';
-  bctx.lineWidth = 2.5;
+  bctx.lineWidth = 3;
   bctx.beginPath();
-  bctx.moveTo(94, gridY - 46);
-  bctx.lineTo(1112, gridY - 46);
+  bctx.moveTo(leftX, 524);
+  bctx.lineTo(leftX + colW, 524);
   bctx.stroke();
 
-  // Grilla de datos (Valor / Emitida / Válida hasta)
+  // Grilla agrandada: VALOR / EMITIDA / VÁLIDA HASTA
   const specs = [
-    ['VALOR', cardData.amount || '—'],
-    ['EMITIDA', cardData.issuedDate || '—'],
-    ['VÁLIDA HASTA', cardData.validThru || '—'],
+    ['VALOR', cardData.amount || '—', leftX, 368],
+    ['EMITIDA', cardData.issuedDate || '—', leftX + 400, 314],
+    ['VÁLIDA HASTA', cardData.validThru || '—', leftX + 746, 318],
   ];
-  specs.forEach(([label, val], i) => {
-    const sx = 94 + i * 344;
+  specs.forEach(([label, val, sx, maxW]) => {
     bctx.fillStyle = '#5F5E5E';
-    bctx.font = '700 27px Inter, sans-serif';
-    bctx.fillText(label, sx, gridY);
+    bctx.font = '700 38px "Barlow Semi Condensed", sans-serif';
+    bctx.fillText(label, sx, 610);
     bctx.fillStyle = '#141414';
-    drawFittedText(bctx, val, sx, gridY + 56, 322, '"Barlow Semi Condensed", sans-serif', 50, 30, '800');
+    drawFittedText(bctx, val, sx, 696, maxW, '"Barlow Semi Condensed", sans-serif', 68, 38, '800');
   });
 
-  // Términos y contacto
-  bctx.fillStyle = '#3E3D3D';
-  bctx.font = '500 30px Inter, sans-serif';
-  drawWrappedText(
-    bctx,
-    `${cardData.validityNote || 'Válida por 12 meses'}. ${cardData.terms || DEFAULT_CARD_DATA.terms}`,
-    94,
-    838,
-    1010,
-    42,
-    3
-  );
-
-  // Pie de seguridad
+  // Código único (una sola vez y bien grande) en el bloque inferior izquierdo
+  const codeBoxY = 796;
+  const codeBoxH = 188;
   bctx.fillStyle = palette.backHeader;
-  bctx.font = '800 25px "Barlow Semi Condensed", sans-serif';
-  bctx.fillText(
-    cardData.isDemo
-      ? 'VISTA PREVIA DEMO  ·  TOKEN ÚNICO VERIFICABLE EN TIEMPO REAL'
-      : 'TOKEN ÚNICO IRREPETIBLE  ·  VALIDACIÓN ONLINE ACTIVA',
-    94,
-    H - 64
-  );
+  bctx.beginPath();
+  bctx.roundRect(leftX, codeBoxY, colW, codeBoxH, 26);
+  bctx.fill();
 
-  // === QR NÍTIDO ===
-  const qrSize = 396, qrX = 1260, qrY = 316;
+  bctx.fillStyle = '#FFFFFF';
+  bctx.textAlign = 'center';
+  drawFittedText(
+    bctx,
+    cardData.token || 'FDBA-DEMO',
+    colCenterX,
+    codeBoxY + 126,
+    colW - 80,
+    '"JetBrains Mono", monospace',
+    94,
+    44,
+    '700'
+  );
+  bctx.textAlign = 'left';
+
+  // === QR NÍTIDO Y LIMPIO (SIN TEXTOS EXTRA) ===
+  const qrBoxSize = 480;
+  const qrPad = 36;
+  const qrSize = qrBoxSize - qrPad * 2;
+  const qrBoxX = W - 96 - qrBoxSize;
+  const qrBoxY = 430;
+  const qrX = qrBoxX + qrPad;
+  const qrY = qrBoxY + qrPad;
+
   bctx.fillStyle = '#FFFFFF';
   bctx.strokeStyle = '#DCE0E5';
   bctx.lineWidth = 3;
   bctx.beginPath();
-  bctx.roundRect(qrX - 38, qrY - 38, qrSize + 76, qrSize + 170, 28);
+  bctx.roundRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 28);
   bctx.fill();
   bctx.stroke();
 
@@ -606,14 +632,6 @@ export function createCardMaps(palette, cardData = DEFAULT_CARD_DATA, isMobilePe
       }
     }
   }
-
-  bctx.fillStyle = '#141414';
-  bctx.font = '800 28px "Barlow Semi Condensed", sans-serif';
-  bctx.textAlign = 'center';
-  bctx.fillText('ESCANEAR PARA VERIFICAR', qrX + qrSize / 2, qrY + qrSize + 56);
-  bctx.fillStyle = '#5F5E5E';
-  drawFittedText(bctx, cardData.token || 'FDBA-DEMO', qrX + qrSize / 2, qrY + qrSize + 96, qrSize + 40, '"JetBrains Mono", monospace', 26, 20, '700');
-  bctx.textAlign = 'left';
 
   const aniso = isMobilePerf ? 4 : 8;
   const frontTex = new THREE.CanvasTexture(fc);
