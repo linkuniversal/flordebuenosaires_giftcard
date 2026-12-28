@@ -375,19 +375,6 @@
       font-weight: 800;
       color: var(--red);
     }
-    .gc-detail {
-      font-size: 14px;
-      font-weight: 600;
-      color: #334155;
-    }
-    .gc-msg {
-      font-size: 13.5px;
-      color: #475569;
-      background: #F8FAFC;
-      border-left: 3px solid var(--red);
-      padding: 8px 10px;
-      border-radius: 0 8px 8px 0;
-    }
     .gc-meta {
       display: flex;
       justify-content: space-between;
@@ -602,7 +589,7 @@
 
       <div class="toolbar">
         <div class="search-box">
-          <input id="search-input" class="input" type="search" placeholder="Buscar por nombre, teléfono, monto, detalle o token…" />
+          <input id="search-input" class="input" type="search" placeholder="Buscar por nombre, remitente, teléfono, monto o token…" />
         </div>
         <div class="filter-pills" id="filter-pills">
           <button type="button" class="pill is-active" data-filter="all">Todas</button>
@@ -634,6 +621,7 @@
           <div class="field">
             <label for="f-sender">De (Remitente)</label>
             <input id="f-sender" class="input" type="text" placeholder="Ej: Luciana" />
+            <small class="field-hint">Aparece en el sobre y en WhatsApp.</small>
           </div>
 
           <div class="field form-full">
@@ -675,14 +663,6 @@
               <option value="avion">✈ Modo Avión (Gris Marca)</option>
             </select>
           </div>
-          <div class="field form-full">
-            <label for="f-detail">Detalle / Experiencia</label>
-            <input id="f-detail" class="input" type="text" placeholder="Ej: Escapada a Tandil · Finde Largo" />
-          </div>
-          <div class="field form-full">
-            <label for="f-message">Mensaje personalizado</label>
-            <textarea id="f-message" class="textarea" placeholder="Ej: ¡Que disfrutes un viaje inolvidable!"></textarea>
-          </div>
           <div class="field">
             <label for="f-issued">Fecha de emisión</label>
             <input id="f-issued" class="input" type="date" />
@@ -714,8 +694,6 @@
             <button type="button" class="var-chip" data-var="{nombre}">{nombre}</button>
             <button type="button" class="var-chip" data-var="{remitente}">{remitente}</button>
             <button type="button" class="var-chip" data-var="{monto}">{monto}</button>
-            <button type="button" class="var-chip" data-var="{detalle}">{detalle}</button>
-            <button type="button" class="var-chip" data-var="{mensaje}">{mensaje}</button>
             <button type="button" class="var-chip" data-var="{emision}">{emision}</button>
             <button type="button" class="var-chip" data-var="{vencimiento}">{vencimiento}</button>
             <button type="button" class="var-chip" data-var="{link}">{link}</button>
@@ -750,7 +728,6 @@
       '¡Hola {nombre}! 🎁',
       'Tenés una Gift Card de Flor de Buenos Aires enviada por *{remitente}*:',
       '💰 *Valor:* {monto}',
-      '🗺 *Experiencia:* {detalle}',
       '📅 *Válida hasta:* {vencimiento}',
       '',
       'Abrí tu tarjeta interactiva acá:',
@@ -848,8 +825,6 @@
         nombre: card.recipient || '',
         remitente: card.sender || '',
         monto: card.amount || '',
-        detalle: card.detail || '',
-        mensaje: card.message || '',
         emision: card.issuedDate || '',
         vencimiento: card.validThru || '',
         link: card.clientLink || '',
@@ -871,7 +846,7 @@
 
         const replaced = line.replace(/\{(nombre|remitente|monto|detalle|mensaje|emision|vencimiento|link|codigo)\}/gi, (_, key) => {
           const k = key.toLowerCase();
-          const val = values[k];
+          const val = values[k] || '';
           if (!val && k !== 'nombre' && k !== 'link' && k !== 'codigo') {
             missingOptional = true;
             return '';
@@ -894,8 +869,6 @@
         recipient: 'Alfonso Tercero',
         sender: 'Elena',
         amount: '$190.000 ARS',
-        detail: 'Escapada a Tandil · Finde Largo',
-        message: '¡Que disfrutes de las sierras y los sabores serranos!',
         issuedDate: '23/12/2026',
         validThru: '23/12/2027',
         clientLink: 'https://flordebuenosaires.com.ar/giftcard/?token=FDBA-26-DEMO-2026',
@@ -991,7 +964,7 @@
         if (currentFilter === 'active' && !c.active) return false;
         if (currentFilter === 'inactive' && c.active) return false;
         if (!q) return true;
-        return [c.recipient, c.sender, c.phone, c.amount, c.detail, c.token, c.message]
+        return [c.recipient, c.sender, c.phone, c.amount, c.token]
           .some((f) => String(f || '').toLowerCase().includes(q));
       });
 
@@ -1028,8 +1001,6 @@
             </div>
             ${c.phone ? `<div class="gc-phone">📱 ${esc(c.phone)}</div>` : ''}
             <div class="gc-amount">${esc(c.amount || '—')}</div>
-            ${c.detail ? `<div class="gc-detail">${esc(c.detail)}</div>` : ''}
-            ${c.message ? `<div class="gc-msg">“${esc(c.message)}”</div>` : ''}
             <div class="gc-meta">
               ${tokenBadge}
               <span>Emit.: ${esc(c.issuedDate || '—')} · Vence: ${esc(c.validThru || '—')}</span>
@@ -1161,8 +1132,6 @@
         $('f-phone').value = parsedPhone.local;
         $('f-amount').value = card.amount || '';
         $('f-mode').value = card.mode === 'avion' ? 'avion' : 'carretera';
-        $('f-detail').value = card.detail || '';
-        $('f-message').value = card.message || '';
         $('f-issued').value = ddmmyyyyToIso(card.issuedDate) || todayIso(0);
         $('f-valid').value = ddmmyyyyToIso(card.validThru) || todayIso(1);
       } else {
@@ -1201,8 +1170,6 @@
         phone: composeFullPhone($('f-country').value, $('f-phone').value),
         amount: $('f-amount').value.trim(),
         mode: $('f-mode').value,
-        detail: $('f-detail').value.trim(),
-        message: $('f-message').value.trim(),
         issuedDate: isoToDdmmyyyy($('f-issued').value),
         validThru: isoToDdmmyyyy($('f-valid').value),
       };
